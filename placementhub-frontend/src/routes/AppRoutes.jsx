@@ -4,21 +4,21 @@ import PrivateRoutes from './PrivateRoutes';
 import PublicRoutes from './PublicRoutes';
 import MainLayout from '../layouts/MainLayout/MainLayout';
 import AuthLayout from '../layouts/AuthLayout/AuthLayout';
+
+// Phase 2 — Real Auth Pages
 import LoginPage from '../pages/Auth/Login/LoginPage';
 import RegisterPage from '../pages/Auth/Register/RegisterPage';
 import ForgotPasswordPage from '../pages/Auth/ForgotPassword/ForgotPasswordPage';
 import ResetPasswordPage from '../pages/Auth/ResetPassword/ResetPasswordPage';
 import ProfileSetupPage from '../pages/ProfileSetup/ProfileSetupPage';
 
-const DashboardPlaceholder = () => (
-  <div style={{ padding: '2rem' }}>
-    <h2>Dashboard</h2>
-    <p style={{ color: '#64748b' }}>Will be built in Phase 3</p>
-  </div>
-);
+// Phase 3 — Real Dashboard & Company Pages
+import Dashboard from '../modules/dashboard/Dashboard';
+import CompanyList from '../modules/company/pages/CompanyList/CompanyList';
+
+// Placeholder pages (for features not yet built)
 const ProfilePlaceholder = () => <div style={{ padding: '2rem' }}><h2>Profile</h2></div>;
-const CompaniesPlaceholder = () => <div style={{ padding: '2rem' }}><h2>Companies</h2></div>;
-const CompanyDetailsPlaceholder = () => <div style={{ padding: '2rem' }}><h2>Company Details</h2></div>;
+const CompanyDetailsPlaceholder = () => <div style={{ padding: '2rem' }}><h2>Company Details — Phase 4B</h2></div>;
 const RoadmapBeginnerPlaceholder = () => <div style={{ padding: '2rem' }}><h2>Beginner Roadmap</h2></div>;
 const RoadmapCompanyPlaceholder = () => <div style={{ padding: '2rem' }}><h2>Company Roadmap</h2></div>;
 const ExperiencesPlaceholder = () => <div style={{ padding: '2rem' }}><h2>Interview Experiences</h2></div>;
@@ -48,10 +48,10 @@ const AppRoutes = () => {
       {/* Private Routes — wrapped in MainLayout */}
       <Route element={<PrivateRoutes />}>
         <Route element={<MainLayout />}>
-          <Route path="/dashboard" element={<DashboardPlaceholder />} />
+          <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/profile-setup" element={<ProfileSetupPage />} />
           <Route path="/profile" element={<ProfilePlaceholder />} />
-          <Route path="/companies" element={<CompaniesPlaceholder />} />
+          <Route path="/companies" element={<CompanyList />} />
           <Route path="/companies/:id" element={<CompanyDetailsPlaceholder />} />
           <Route path="/roadmaps/beginner" element={<RoadmapBeginnerPlaceholder />} />
           <Route path="/roadmaps/company" element={<RoadmapCompanyPlaceholder />} />
