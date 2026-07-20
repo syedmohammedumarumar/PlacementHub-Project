@@ -4,33 +4,18 @@ import PrivateRoutes from './PrivateRoutes';
 import PublicRoutes from './PublicRoutes';
 import MainLayout from '../layouts/MainLayout/MainLayout';
 import AuthLayout from '../layouts/AuthLayout/AuthLayout';
+import LoginPage from '../pages/Auth/Login/LoginPage';
+import RegisterPage from '../pages/Auth/Register/RegisterPage';
+import ForgotPasswordPage from '../pages/Auth/ForgotPassword/ForgotPasswordPage';
+import ResetPasswordPage from '../pages/Auth/ResetPassword/ResetPasswordPage';
+import ProfileSetupPage from '../pages/ProfileSetup/ProfileSetupPage';
 
-// Placeholder pages
-const LoginPlaceholder = () => (
-  <div style={{ padding: '2rem', textAlign: 'center' }}>
-    <h2>Login Page</h2>
-    <p style={{ color: '#64748b' }}>Will be built in Phase 2A</p>
-  </div>
-);
-const RegisterPlaceholder = () => (
-  <div style={{ padding: '2rem', textAlign: 'center' }}>
-    <h2>Register Page</h2>
-    <p style={{ color: '#64748b' }}>Will be built in Phase 2B</p>
-  </div>
-);
-const ForgotPasswordPlaceholder = () => (
-  <div style={{ padding: '2rem', textAlign: 'center' }}>
-    <h2>Forgot Password</h2>
-    <p style={{ color: '#64748b' }}>Will be built in Phase 2C</p>
-  </div>
-);
 const DashboardPlaceholder = () => (
   <div style={{ padding: '2rem' }}>
     <h2>Dashboard</h2>
     <p style={{ color: '#64748b' }}>Will be built in Phase 3</p>
   </div>
 );
-const ProfileSetupPlaceholder = () => <div style={{ padding: '2rem' }}><h2>Profile Setup</h2></div>;
 const ProfilePlaceholder = () => <div style={{ padding: '2rem' }}><h2>Profile</h2></div>;
 const CompaniesPlaceholder = () => <div style={{ padding: '2rem' }}><h2>Companies</h2></div>;
 const CompanyDetailsPlaceholder = () => <div style={{ padding: '2rem' }}><h2>Company Details</h2></div>;
@@ -53,9 +38,10 @@ const AppRoutes = () => {
       {/* Public Routes — wrapped in AuthLayout */}
       <Route element={<PublicRoutes />}>
         <Route element={<AuthLayout />}>
-          <Route path="/login" element={<LoginPlaceholder />} />
-          <Route path="/register" element={<RegisterPlaceholder />} />
-          <Route path="/forgot-password" element={<ForgotPasswordPlaceholder />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
         </Route>
       </Route>
 
@@ -63,7 +49,7 @@ const AppRoutes = () => {
       <Route element={<PrivateRoutes />}>
         <Route element={<MainLayout />}>
           <Route path="/dashboard" element={<DashboardPlaceholder />} />
-          <Route path="/profile-setup" element={<ProfileSetupPlaceholder />} />
+          <Route path="/profile-setup" element={<ProfileSetupPage />} />
           <Route path="/profile" element={<ProfilePlaceholder />} />
           <Route path="/companies" element={<CompaniesPlaceholder />} />
           <Route path="/companies/:id" element={<CompanyDetailsPlaceholder />} />

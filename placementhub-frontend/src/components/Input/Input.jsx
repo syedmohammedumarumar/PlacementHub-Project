@@ -9,6 +9,7 @@ const Input = ({
   helperText,
   className = '',
   icon,
+  rightElement,
   ...props
 }) => {
   return (
@@ -19,9 +20,10 @@ const Input = ({
         <input
           id={id}
           type={type}
-          className={`input-field ${icon ? 'input-with-icon' : ''}`}
+          className={`input-field ${icon ? 'input-with-icon' : ''} ${rightElement ? 'input-with-right-element' : ''}`}
           {...props}
         />
+        {rightElement && <div className="input-right-element">{rightElement}</div>}
       </div>
       {error && <p className="input-error-msg">{error}</p>}
       {helperText && !error && <p className="input-helper-msg">{helperText}</p>}

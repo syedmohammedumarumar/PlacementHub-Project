@@ -61,3 +61,20 @@
   border-left-color: var(--primary);
 }
 .text-info { color: var(--primary); }
+
+.toast-container {
+  position: fixed;
+  top: 1.5rem;
+  right: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  z-index: 9999;
+  pointer-events: none;
+  width: 100%;
+  max-width: 380px;
+}
+
+.toast-card {
+  pointer-events: auto;
+}

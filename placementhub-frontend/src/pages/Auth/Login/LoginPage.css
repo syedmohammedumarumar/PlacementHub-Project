@@ -1,0 +1,144 @@
+.login-page {
+  width: 100%;
+}
+
+.login-header {
+  margin-bottom: 2rem;
+}
+
+.login-title {
+  font-size: 1.875rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.025em;
+  margin-bottom: 0.5rem;
+}
+
+.login-subtitle {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.login-form-group {
+  width: 100%;
+}
+
+/* Password Toggle Button */
+.password-toggle-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.25rem;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  transition: var(--transition);
+  outline: none;
+  background: none;
+  border: none;
+}
+
+.password-toggle-btn:hover {
+  color: var(--text-primary);
+  background-color: var(--bg-tertiary);
+}
+
+.password-toggle-btn:focus-visible {
+  box-shadow: 0 0 0 2px var(--primary);
+}
+
+/* Options Row */
+.login-options {
+  font-size: 0.875rem;
+}
+
+.remember-me {
+  cursor: pointer;
+  user-select: none;
+}
+
+.remember-me-checkbox {
+  appearance: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background-color: var(--bg-primary);
+  display: inline-grid;
+  place-content: center;
+  cursor: pointer;
+  transition: var(--transition);
+  outline: none;
+}
+
+.remember-me-checkbox::before {
+  content: "";
+  width: 0.625rem;
+  height: 0.625rem;
+  transform: scale(0);
+  transition: 120ms transform ease-in-out;
+  box-shadow: inset 1em 1em var(--primary);
+  transform-origin: center;
+  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+}
+
+.remember-me-checkbox:checked {
+  border-color: var(--primary);
+  background-color: rgba(var(--primary-rgb), 0.05);
+}
+
+.remember-me-checkbox:checked::before {
+  transform: scale(1);
+}
+
+.remember-me-checkbox:focus-visible {
+  box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.25);
+  border-color: var(--primary);
+}
+
+.remember-me-text {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.forgot-password-link {
+  color: var(--primary);
+  font-weight: 500;
+  transition: var(--transition);
+}
+
+.forgot-password-link:hover {
+  color: var(--primary-hover);
+  text-decoration: none;
+}
+
+/* Submit button adjustment */
+.login-submit-btn {
+  margin-top: 0.5rem;
+  padding: 0.75rem 1rem;
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+/* Footer / Signup link */
+.login-footer {
+  margin-top: 1.5rem;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.register-link {
+  color: var(--primary);
+  font-weight: 600;
+  transition: var(--transition);
+}
+
+.register-link:hover {
+  color: var(--primary-hover);
+  text-decoration: none;
+}

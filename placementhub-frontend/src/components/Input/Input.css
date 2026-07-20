@@ -67,3 +67,23 @@
   color: var(--text-muted);
   margin-top: 0.125rem;
 }
+
+.input-with-right-element {
+  padding-right: 2.75rem;
+}
+
+.input-right-element {
+  position: absolute;
+  right: 0.875rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  cursor: pointer;
+  z-index: 2;
+  transition: var(--transition);
+}
+
+.input-right-element:hover {
+  color: var(--text-primary);
+}
