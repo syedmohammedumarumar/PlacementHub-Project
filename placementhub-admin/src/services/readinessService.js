@@ -1,3 +1,5 @@
+import api from './api';
+
 // Initial Mock Data for Placement Readiness Module
 
 const INITIAL_READINESS_RULES = [
@@ -109,7 +111,29 @@ const STORAGE_KEYS = {
   STUDENTS: 'placementhub_admin_student_readiness'
 };
 
-export const getReadinessRules = () => {
+export const getReadinessRules = async () => {
+  try {
+    const response = await api.get('/readiness/rules');
+    if (response.data && response.data.data) {
+      const rules = response.data.data.map(r => ({
+        id: r.id || `RULE-${r.ruleName}`,
+        name: r.ruleName || r.name,
+        dept: r.department || 'CSE / IT',
+        minCgpa: r.minCgpa || 7.0,
+        maxBacklogs: r.maxBacklogs || 0,
+        minMockScore: r.minMockScore || 65,
+        requiredSkills: r.requiredSkills || [],
+        requireResumeApproval: r.requireResumeApproval || true,
+        status: r.isActive ? 'Active' : 'Inactive'
+      }));
+      if (rules.length > 0) {
+        localStorage.setItem(STORAGE_KEYS.RULES, JSON.stringify(rules));
+        return rules;
+      }
+    }
+  } catch (error) {
+    console.warn('Backend readiness rules API fallback:', error.message);
+  }
   try {
     const data = localStorage.getItem(STORAGE_KEYS.RULES);
     if (!data) {
@@ -126,8 +150,14 @@ export const saveReadinessRules = (rules) => {
   localStorage.setItem(STORAGE_KEYS.RULES, JSON.stringify(rules));
 };
 
-export const addReadinessRule = (ruleData) => {
-  const list = getReadinessRules();
+export const addReadinessRule = async (ruleData) => {
+  try {
+    const response = await api.post('/readiness/rules', ruleData);
+    if (response.data && response.data.data) return response.data.data;
+  } catch (error) {
+    console.warn('Backend add readiness rule fallback:', error.message);
+  }
+  const list = await getReadinessRules();
   const newRule = {
     ...ruleData,
     id: `RULE-${Date.now().toString().slice(-4)}`,
@@ -137,8 +167,14 @@ export const addReadinessRule = (ruleData) => {
   return newRule;
 };
 
-export const updateReadinessRule = (id, updatedFields) => {
-  const list = getReadinessRules();
+export const updateReadinessRule = async (id, updatedFields) => {
+  try {
+    const response = await api.put(`/readiness/rules/${id}`, updatedFields);
+    if (response.data && response.data.data) return response.data.data;
+  } catch (error) {
+    console.warn('Backend update readiness rule fallback:', error.message);
+  }
+  const list = await getReadinessRules();
   const index = list.findIndex((r) => r.id === id);
   if (index === -1) return null;
   list[index] = { ...list[index], ...updatedFields };
@@ -146,8 +182,14 @@ export const updateReadinessRule = (id, updatedFields) => {
   return list[index];
 };
 
-export const deleteReadinessRule = (id) => {
-  const list = getReadinessRules();
+export const deleteReadinessRule = async (id) => {
+  try {
+    await api.delete(`/readiness/rules/${id}`);
+    return true;
+  } catch (error) {
+    console.warn('Backend delete readiness rule fallback:', error.message);
+  }
+  const list = await getReadinessRules();
   saveReadinessRules(list.filter((r) => r.id !== id));
   return true;
 };

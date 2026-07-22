@@ -1,4 +1,5 @@
 // Enhanced roadmapService with datasets and local storage engines for Resources, Progress Tracking, and Mock Tests
+import api from './api';
 
 const PROGRESS_STORAGE_KEY = 'placementhub_roadmap_progress';
 const TEST_RESULTS_STORAGE_KEY = 'placementhub_test_results';
@@ -596,7 +597,39 @@ export const roadmapService = {
     };
     saveTestResultsToStorage(updated);
     return updated;
+  },
+
+  // REST API Integrations
+  fetchRoadmapsFromApi: async (category) => {
+    try {
+      const response = await api.get('/roadmaps', { params: { category } });
+      return response.data;
+    } catch (error) {
+      console.warn('Backend roadmap API fallback:', error.message);
+      return null;
+    }
+  },
+
+  toggleTopicApi: async (topicId) => {
+    try {
+      const response = await api.post(`/topics/${topicId}/complete`);
+      return response.data;
+    } catch (error) {
+      console.warn('Backend topic completion API fallback:', error.message);
+      return null;
+    }
+  },
+
+  submitMockTestApi: async (testId, answers) => {
+    try {
+      const response = await api.post(`/mocktests/${testId}/submit`, { answers });
+      return response.data;
+    } catch (error) {
+      console.warn('Backend mock test submission API fallback:', error.message);
+      return null;
+    }
   }
 };
 
 export default roadmapService;
+

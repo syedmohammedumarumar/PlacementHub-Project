@@ -1,3 +1,5 @@
+import api from './api';
+
 // Initial Mock Data for Placement Calendar Module
 
 const INITIAL_EVENTS = [
@@ -77,7 +79,30 @@ const INITIAL_EVENTS = [
 
 const STORAGE_KEY = 'placementhub_admin_calendar_events';
 
-export const getEvents = () => {
+export const getEvents = async () => {
+  try {
+    const response = await api.get('/calendar/events');
+    if (response.data && response.data.data && response.data.data.content) {
+      const events = response.data.data.content.map(e => ({
+        id: e.id,
+        title: e.title,
+        company: e.companyName || 'Campus',
+        type: e.eventType || 'Placement Drive',
+        date: e.eventDate ? e.eventDate.substring(0, 10) : new Date().toISOString().substring(0, 10),
+        time: '09:00 AM',
+        location: e.venue || 'Main Auditorium',
+        description: e.description || '',
+        depts: e.eligibleDepartments || ['CSE', 'IT', 'ECE'],
+        color: e.eventType === 'PLACEMENT_DRIVE' ? 'var(--primary)' : '#6366f1'
+      }));
+      if (events.length > 0) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(events));
+        return events;
+      }
+    }
+  } catch (error) {
+    console.warn('Backend calendar events API fallback:', error.message);
+  }
   try {
     const data = localStorage.getItem(STORAGE_KEY);
     if (!data) {
@@ -94,8 +119,24 @@ export const saveEvents = (events) => {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(events));
 };
 
-export const addEvent = (eventData) => {
-  const list = getEvents();
+export const addEvent = async (eventData) => {
+  try {
+    const payload = {
+      title: eventData.title,
+      eventType: eventData.type ? eventData.type.toUpperCase().replace(/ /g, '_') : 'PLACEMENT_DRIVE',
+      companyName: eventData.company || '',
+      eventDate: eventData.date ? `${eventData.date}T09:00:00` : new Date().toISOString(),
+      venue: eventData.location || 'Main Auditorium',
+      description: eventData.description || ''
+    };
+    const response = await api.post('/calendar/events', payload);
+    if (response.data && response.data.data) {
+      return response.data.data;
+    }
+  } catch (error) {
+    console.warn('Backend add event error, using local:', error.message);
+  }
+  const list = await getEvents();
   const newEvent = {
     ...eventData,
     id: `EVT-${Date.now().toString().slice(-4)}`,
@@ -109,9 +150,15 @@ export const addEvent = (eventData) => {
   return newEvent;
 };
 
-export const updateEvent = (id, updatedFields) => {
-  const list = getEvents();
-  const index = list.findIndex((e) => e.id === id);
+export const updateEvent = async (id, updatedFields) => {
+  try {
+    const response = await api.put(`/calendar/events/${id}`, updatedFields);
+    if (response.data && response.data.data) return response.data.data;
+  } catch (error) {
+    console.warn('Backend update event error, using local:', error.message);
+  }
+  const list = await getEvents();
+  const index = list.findIndex((e) => e.id === id || e.id === parseInt(id));
   if (index === -1) return null;
   const updated = {
     ...list[index],
@@ -126,8 +173,14 @@ export const updateEvent = (id, updatedFields) => {
   return updated;
 };
 
-export const deleteEvent = (id) => {
-  const list = getEvents();
+export const deleteEvent = async (id) => {
+  try {
+    await api.delete(`/calendar/events/${id}`);
+    return true;
+  } catch (error) {
+    console.warn('Backend delete event error, using local:', error.message);
+  }
+  const list = await getEvents();
   saveEvents(list.filter((e) => e.id !== id));
   return true;
 };

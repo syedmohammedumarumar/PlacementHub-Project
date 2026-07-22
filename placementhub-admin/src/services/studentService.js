@@ -1,3 +1,5 @@
+import api from './api';
+
 // Initial mock data for student management module
 const INITIAL_STUDENTS = [
   {
@@ -173,7 +175,37 @@ const INITIAL_STUDENTS = [
 const STORAGE_KEY = 'placementhub_admin_students';
 
 // Utility to fetch students from localStorage or fallback
-export const getStudents = () => {
+export const getStudents = async (filters = {}) => {
+  try {
+    const response = await api.get('/students', { params: filters });
+    if (response.data && response.data.data && response.data.data.content) {
+      const students = response.data.data.content.map(s => ({
+        id: s.id || `STU-${s.usn}`,
+        usn: s.usn || '',
+        name: s.name || 'Student',
+        email: s.email || '',
+        phone: s.phone || '',
+        department: s.department || 'CSE',
+        batch: s.batch ? String(s.batch) : '2026',
+        cgpa: s.cgpa || 0,
+        backlogs: s.backlogs || 0,
+        status: s.placementStatus || 'Unplaced',
+        companyPlaced: s.companyPlaced || null,
+        skills: s.skills || [],
+        resumeUrl: s.resumeUrl || '',
+        githubUrl: s.githubUrl || '',
+        linkedinUrl: s.linkedinUrl || '',
+        readinessScore: s.readinessScore || 0,
+        appliedDrives: s.appliedDrives || []
+      }));
+      if (students.length > 0) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(students));
+        return students;
+      }
+    }
+  } catch (error) {
+    console.warn('Backend students API fallback:', error.message);
+  }
   try {
     const data = localStorage.getItem(STORAGE_KEY);
     if (!data) {
@@ -197,8 +229,22 @@ export const saveStudents = (students) => {
 };
 
 // Add new student
-export const addStudent = (studentData) => {
-  const students = getStudents();
+export const addStudent = async (studentData) => {
+  try {
+    const payload = {
+      name: studentData.name,
+      email: studentData.email,
+      password: studentData.password || 'PlacementHub@2026',
+      role: 'ROLE_STUDENT'
+    };
+    const authResponse = await api.post('/auth/register', payload);
+    if (authResponse.data && authResponse.data.data) {
+      return authResponse.data.data;
+    }
+  } catch (error) {
+    console.warn('Backend add student error, using local:', error.message);
+  }
+  const students = await getStudents();
   const newStudent = {
     ...studentData,
     id: `STU-${Date.now().toString().slice(-4)}`,
@@ -211,9 +257,17 @@ export const addStudent = (studentData) => {
 };
 
 // Update student
-export const updateStudent = (id, updatedFields) => {
-  const students = getStudents();
-  const index = students.findIndex((s) => s.id === id);
+export const updateStudent = async (id, updatedFields) => {
+  try {
+    const response = await api.put(`/students/${id}`, updatedFields);
+    if (response.data && response.data.data) {
+      return response.data.data;
+    }
+  } catch (error) {
+    console.warn('Backend update student error, using local:', error.message);
+  }
+  const students = await getStudents();
+  const index = students.findIndex((s) => s.id === id || s.id === parseInt(id));
   if (index === -1) return null;
   students[index] = { ...students[index], ...updatedFields };
   saveStudents(students);
@@ -221,16 +275,22 @@ export const updateStudent = (id, updatedFields) => {
 };
 
 // Delete student
-export const deleteStudent = (id) => {
-  const students = getStudents();
+export const deleteStudent = async (id) => {
+  try {
+    await api.delete(`/students/${id}`);
+    return true;
+  } catch (error) {
+    console.warn('Backend delete student error, using local:', error.message);
+  }
+  const students = await getStudents();
   const updated = students.filter((s) => s.id !== id);
   saveStudents(updated);
   return true;
 };
 
 // Bulk import students
-export const bulkImportStudents = (newStudentsList) => {
-  const students = getStudents();
+export const bulkImportStudents = async (newStudentsList) => {
+  const students = await getStudents();
   const formatted = newStudentsList.map((item, i) => ({
     id: `STU-${Date.now().toString().slice(-4)}-${i}`,
     usn: item.usn || `1PH22CS${Math.floor(100 + Math.random() * 800)}`,

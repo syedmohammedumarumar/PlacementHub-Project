@@ -1,3 +1,5 @@
+import api from './api';
+
 // Reports Data & Calculations Service
 
 export const getDepartmentPlacementReport = () => [
@@ -24,3 +26,42 @@ export const getSalaryPackageDistribution = () => [
   { tier: 'High Target (₹10 - ₹15 LPA)', count: 215, percentage: 31.6, color: '#3b82f6' },
   { tier: 'Standard Core (< ₹10 LPA)', count: 120, percentage: 17.7, color: '#f59e0b' },
 ];
+
+// REST API exports
+export const exportPlacementCsv = async () => {
+  try {
+    const response = await api.get('/reports/export/csv', {
+      responseType: 'blob',
+    });
+    const url = window.URL.createObjectURL(new Blob([response.data]));
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', 'placement_report.csv');
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    return { success: true };
+  } catch (error) {
+    console.warn('CSV export fallback:', error.message);
+    return { success: false, message: 'CSV export failed, backend unavailable' };
+  }
+};
+
+export const downloadStudentPdf = async (studentId) => {
+  try {
+    const response = await api.get(`/reports/student/${studentId}/pdf`, {
+      responseType: 'blob',
+    });
+    const url = window.URL.createObjectURL(new Blob([response.data]));
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `student_${studentId}_profile.pdf`);
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    return { success: true };
+  } catch (error) {
+    console.warn('PDF download fallback:', error.message);
+    return { success: false, message: 'PDF generation failed, backend unavailable' };
+  }
+};

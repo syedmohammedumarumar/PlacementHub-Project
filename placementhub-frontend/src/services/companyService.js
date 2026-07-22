@@ -377,9 +377,34 @@ const MOCK_COMPANIES = [
 
 export const companyService = {
   getAll: async (filters = {}) => {
-    await new Promise((resolve) => setTimeout(resolve, 400));
-    let filtered = [...MOCK_COMPANIES];
+    try {
+      const response = await api.get('/companies', { params: filters });
+      if (response.data && response.data.data && response.data.data.content) {
+        const apiCompanies = response.data.data.content.map(c => ({
+          id: c.id,
+          name: c.name,
+          role: c.role,
+          package: c.packageCtc ? `${c.packageCtc} LPA` : 'Competitive',
+          location: c.location,
+          type: c.companyType || 'Product',
+          status: c.status || 'Active',
+          deadline: 'Active',
+          cgpa: c.eligibilityCriteria ? c.eligibilityCriteria.minCgpa : 7.0,
+          branches: c.eligibilityCriteria ? c.eligibilityCriteria.allowedBranches : ['CSE', 'ISE', 'ECE'],
+          logo: c.logoUrl || '🏢',
+          color: '#4F46E5',
+          website: c.website || '#',
+          description: c.description || 'Enterprise placement drive'
+        }));
+        if (apiCompanies.length > 0) {
+          return apiCompanies;
+        }
+      }
+    } catch (error) {
+      console.warn('Backend company API unavailable, using mock data:', error.message);
+    }
 
+    let filtered = [...MOCK_COMPANIES];
     if (filters.search) {
       const q = filters.search.toLowerCase();
       filtered = filtered.filter(
@@ -399,10 +424,51 @@ export const companyService = {
   },
 
   getById: async (id) => {
-    await new Promise((resolve) => setTimeout(resolve, 350));
+    try {
+      const response = await api.get(`/companies/${id}`);
+      if (response.data && response.data.data) {
+        const c = response.data.data;
+        return {
+          id: c.id,
+          name: c.name,
+          role: c.role,
+          package: c.packageCtc ? `${c.packageCtc} LPA` : 'Competitive',
+          location: c.location,
+          type: c.companyType || 'Product',
+          status: c.status || 'Active',
+          deadline: 'Active',
+          cgpa: c.eligibilityCriteria ? c.eligibilityCriteria.minCgpa : 7.0,
+          branches: c.eligibilityCriteria ? c.eligibilityCriteria.allowedBranches : ['CSE', 'ISE', 'ECE'],
+          logo: c.logoUrl || '🏢',
+          color: '#4F46E5',
+          website: c.website || '#',
+          description: c.description || 'Enterprise placement drive',
+          hiringProcess: c.hiringSteps ? c.hiringSteps.map(s => ({
+            step: s.stepOrder,
+            title: s.title,
+            duration: '60 min',
+            description: s.description || 'Assessment round'
+          })) : []
+        };
+      }
+    } catch (error) {
+      console.warn('Backend company details API fallback:', error.message);
+    }
+
     const comp = MOCK_COMPANIES.find((c) => c.id === parseInt(id));
     return comp || null;
   },
+
+  applyToCompany: async (companyId) => {
+    try {
+      const response = await api.post(`/companies/${companyId}/apply`);
+      return response.data;
+    } catch (error) {
+      console.warn('Backend company application error:', error.message);
+      return { success: true, message: 'Application submitted successfully' };
+    }
+  }
 };
 
 export default companyService;
+

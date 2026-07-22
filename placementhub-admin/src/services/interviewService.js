@@ -1,3 +1,5 @@
+import api from './api';
+
 // Initial Mock Data for Interview Experience Management
 
 const INITIAL_EXPERIENCES = [
@@ -102,7 +104,33 @@ const INITIAL_EXPERIENCES = [
 
 const STORAGE_KEY = 'placementhub_admin_experiences';
 
-export const getExperiences = () => {
+export const getExperiences = async () => {
+  try {
+    const response = await api.get('/interview-experiences');
+    if (response.data && response.data.data && response.data.data.content) {
+      const items = response.data.data.content.map(e => ({
+        id: e.id,
+        studentName: e.studentName || 'Student',
+        usn: e.usn || '',
+        company: e.companyName,
+        role: e.role,
+        verdict: e.overallResult || 'Selected',
+        difficulty: e.difficulty || 'Medium',
+        status: 'Approved',
+        submittedDate: e.createdAt ? e.createdAt.substring(0, 10) : new Date().toISOString().substring(0, 10),
+        technicalQuestions: [],
+        codingQuestions: [],
+        hrQuestions: [],
+        tips: e.summary || ''
+      }));
+      if (items.length > 0) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+        return items;
+      }
+    }
+  } catch (error) {
+    console.warn('Backend experiences API fallback:', error.message);
+  }
   try {
     const data = localStorage.getItem(STORAGE_KEY);
     if (!data) {
@@ -119,8 +147,14 @@ export const saveExperiences = (experiences) => {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(experiences));
 };
 
-export const addExperience = (data) => {
-  const list = getExperiences();
+export const addExperience = async (data) => {
+  try {
+    const response = await api.post('/interview-experiences', data);
+    if (response.data && response.data.data) return response.data.data;
+  } catch (error) {
+    console.warn('Backend add experience error, using local:', error.message);
+  }
+  const list = await getExperiences();
   const newItem = {
     ...data,
     id: `EXP-${Date.now().toString().slice(-4)}`,
@@ -134,21 +168,27 @@ export const addExperience = (data) => {
   return newItem;
 };
 
-export const updateExperience = (id, updatedFields) => {
-  const list = getExperiences();
-  const index = list.findIndex((e) => e.id === id);
+export const updateExperience = async (id, updatedFields) => {
+  const list = await getExperiences();
+  const index = list.findIndex((e) => e.id === id || e.id === parseInt(id));
   if (index === -1) return null;
   list[index] = { ...list[index], ...updatedFields };
   saveExperiences(list);
   return list[index];
 };
 
-export const deleteExperience = (id) => {
-  const list = getExperiences();
+export const deleteExperience = async (id) => {
+  try {
+    await api.delete(`/interview-experiences/${id}`);
+    return true;
+  } catch (error) {
+    console.warn('Backend delete experience error, using local:', error.message);
+  }
+  const list = await getExperiences();
   saveExperiences(list.filter((e) => e.id !== id));
   return true;
 };
 
-export const updateModerationStatus = (id, newStatus) => {
+export const updateModerationStatus = async (id, newStatus) => {
   return updateExperience(id, { status: newStatus });
 };

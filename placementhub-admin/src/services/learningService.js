@@ -1,3 +1,5 @@
+import api from './api';
+
 // Initial Mock Data for Learning Management System
 
 const INITIAL_ROADMAPS = [
@@ -168,7 +170,30 @@ const STORAGE_KEYS = {
 };
 
 // ── 1. Roadmaps CRUD ─────────────────────────────────────────
-export const getRoadmaps = () => {
+export const getRoadmaps = async () => {
+  try {
+    const response = await api.get('/roadmaps');
+    if (response.data && response.data.data && response.data.data.content) {
+      const items = response.data.data.content.map(r => ({
+        id: r.id,
+        title: r.title,
+        category: r.category || 'General',
+        targetAudience: 'All Engineering Students',
+        durationWeeks: r.durationWeeks || 8,
+        totalModules: r.topicCount || 6,
+        status: r.isActive ? 'Published' : 'Draft',
+        description: r.description || '',
+        modules: [],
+        icon: 'Code'
+      }));
+      if (items.length > 0) {
+        localStorage.setItem(STORAGE_KEYS.ROADMAPS, JSON.stringify(items));
+        return items;
+      }
+    }
+  } catch (error) {
+    console.warn('Backend roadmaps API fallback:', error.message);
+  }
   try {
     const data = localStorage.getItem(STORAGE_KEYS.ROADMAPS);
     if (!data) {
@@ -185,8 +210,14 @@ export const saveRoadmaps = (items) => {
   localStorage.setItem(STORAGE_KEYS.ROADMAPS, JSON.stringify(items));
 };
 
-export const addRoadmap = (data) => {
-  const list = getRoadmaps();
+export const addRoadmap = async (data) => {
+  try {
+    const response = await api.post('/roadmaps', data);
+    if (response.data && response.data.data) return response.data.data;
+  } catch (error) {
+    console.warn('Backend add roadmap error, using local:', error.message);
+  }
+  const list = await getRoadmaps();
   const newItem = {
     ...data,
     id: `ROAD-${Date.now().toString().slice(-4)}`,
@@ -197,17 +228,17 @@ export const addRoadmap = (data) => {
   return newItem;
 };
 
-export const updateRoadmap = (id, updatedFields) => {
-  const list = getRoadmaps();
-  const index = list.findIndex((r) => r.id === id);
+export const updateRoadmap = async (id, updatedFields) => {
+  const list = await getRoadmaps();
+  const index = list.findIndex((r) => r.id === id || r.id === parseInt(id));
   if (index === -1) return null;
   list[index] = { ...list[index], ...updatedFields };
   saveRoadmaps(list);
   return list[index];
 };
 
-export const deleteRoadmap = (id) => {
-  const list = getRoadmaps();
+export const deleteRoadmap = async (id) => {
+  const list = await getRoadmaps();
   saveRoadmaps(list.filter((r) => r.id !== id));
   return true;
 };
@@ -258,7 +289,27 @@ export const deleteResource = (id) => {
 };
 
 // ── 3. Mock Tests CRUD ───────────────────────────────────────
-export const getMockTests = () => {
+export const getMockTests = async () => {
+  try {
+    const response = await api.get('/mocktests');
+    if (response.data && response.data.data && response.data.data.content) {
+      const items = response.data.data.content.map(t => ({
+        id: t.id,
+        title: t.title,
+        category: t.category || 'DSA',
+        durationMinutes: t.durationMinutes || 60,
+        totalQuestions: t.questionCount || 20,
+        status: t.isActive ? 'Active' : 'Inactive',
+        questions: []
+      }));
+      if (items.length > 0) {
+        localStorage.setItem(STORAGE_KEYS.MOCK_TESTS, JSON.stringify(items));
+        return items;
+      }
+    }
+  } catch (error) {
+    console.warn('Backend mock tests API fallback:', error.message);
+  }
   try {
     const data = localStorage.getItem(STORAGE_KEYS.MOCK_TESTS);
     if (!data) {
@@ -275,8 +326,14 @@ export const saveMockTests = (items) => {
   localStorage.setItem(STORAGE_KEYS.MOCK_TESTS, JSON.stringify(items));
 };
 
-export const addMockTest = (data) => {
-  const list = getMockTests();
+export const addMockTest = async (data) => {
+  try {
+    const response = await api.post('/mocktests', data);
+    if (response.data && response.data.data) return response.data.data;
+  } catch (error) {
+    console.warn('Backend add mock test error, using local:', error.message);
+  }
+  const list = await getMockTests();
   const newItem = {
     ...data,
     id: `TEST-${Date.now().toString().slice(-4)}`,
@@ -287,17 +344,17 @@ export const addMockTest = (data) => {
   return newItem;
 };
 
-export const updateMockTest = (id, updatedFields) => {
-  const list = getMockTests();
-  const index = list.findIndex((t) => t.id === id);
+export const updateMockTest = async (id, updatedFields) => {
+  const list = await getMockTests();
+  const index = list.findIndex((t) => t.id === id || t.id === parseInt(id));
   if (index === -1) return null;
   list[index] = { ...list[index], ...updatedFields };
   saveMockTests(list);
   return list[index];
 };
 
-export const deleteMockTest = (id) => {
-  const list = getMockTests();
+export const deleteMockTest = async (id) => {
+  const list = await getMockTests();
   saveMockTests(list.filter((t) => t.id !== id));
   return true;
 };

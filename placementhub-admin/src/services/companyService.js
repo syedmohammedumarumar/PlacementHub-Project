@@ -1,3 +1,5 @@
+import api from './api';
+
 // Initial mock data for company management module
 const INITIAL_COMPANIES = [
   {
@@ -177,7 +179,36 @@ const INITIAL_COMPANIES = [
 
 const STORAGE_KEY = 'placementhub_admin_companies';
 
-export const getCompanies = () => {
+export const getCompanies = async (filters = {}) => {
+  try {
+    const response = await api.get('/companies', { params: filters });
+    if (response.data && response.data.data && response.data.data.content) {
+      const companies = response.data.data.content.map(c => ({
+        id: c.id,
+        name: c.name,
+        code: c.name ? c.name.slice(0, 4).toUpperCase() : 'COMP',
+        industry: c.companyType === 'PRODUCT' ? 'Product & Tech' : 'Service & IT',
+        website: c.website || '#',
+        role: c.role,
+        ctc: c.packageCtc || 0,
+        ctcDisplay: c.packageCtc ? `₹${c.packageCtc} LPA` : '₹10.0 LPA',
+        baseSalary: 'Competitive',
+        location: c.location || 'India',
+        eligibilityCgpa: c.eligibilityCriteria ? c.eligibilityCriteria.minCgpa : 7.0,
+        maxBacklogs: c.eligibilityCriteria ? c.eligibilityCriteria.maxBacklogs : 0,
+        eligibleDepts: c.eligibilityCriteria ? c.eligibilityCriteria.allowedBranches : ['CSE', 'IT', 'ECE'],
+        status: c.status === 'ACTIVE' ? 'Active Drive' : c.status,
+        appliedCount: c.applicationCount || 0,
+        description: c.description || ''
+      }));
+      if (companies.length > 0) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(companies));
+        return companies;
+      }
+    }
+  } catch (error) {
+    console.warn('Backend companies API fallback:', error.message);
+  }
   try {
     const data = localStorage.getItem(STORAGE_KEY);
     if (!data) {
@@ -199,8 +230,30 @@ export const saveCompanies = (companies) => {
   }
 };
 
-export const addCompany = (companyData) => {
-  const companies = getCompanies();
+export const addCompany = async (companyData) => {
+  try {
+    const payload = {
+      name: companyData.name,
+      role: companyData.role,
+      companyType: companyData.industry && companyData.industry.toLowerCase().includes('product') ? 'PRODUCT' : 'SERVICE',
+      packageCtc: parseFloat(companyData.ctc) || 10.0,
+      location: companyData.location,
+      website: companyData.website,
+      description: companyData.jobDescription || '',
+      eligibilityCriteria: {
+        minCgpa: parseFloat(companyData.eligibilityCgpa) || 7.0,
+        maxBacklogs: parseInt(companyData.maxBacklogs) || 0,
+        allowedBranches: Array.isArray(companyData.eligibleDepts) ? companyData.eligibleDepts : ['CSE', 'IT', 'ECE']
+      }
+    };
+    const response = await api.post('/companies', payload);
+    if (response.data && response.data.data) {
+      return response.data.data;
+    }
+  } catch (error) {
+    console.warn('Backend add company error, using local:', error.message);
+  }
+  const companies = await getCompanies();
   const newCompany = {
     ...companyData,
     id: `COMP-${Date.now().toString().slice(-4)}`,
@@ -215,12 +268,19 @@ export const addCompany = (companyData) => {
   return newCompany;
 };
 
-export const updateCompany = (id, updatedFields) => {
-  const companies = getCompanies();
-  const index = companies.findIndex((c) => c.id === id);
+export const updateCompany = async (id, updatedFields) => {
+  try {
+    const response = await api.put(`/companies/${id}`, updatedFields);
+    if (response.data && response.data.data) {
+      return response.data.data;
+    }
+  } catch (error) {
+    console.warn('Backend update company error, using local:', error.message);
+  }
+  const companies = await getCompanies();
+  const index = companies.findIndex((c) => c.id === id || c.id === parseInt(id));
   if (index === -1) return null;
   const current = companies[index];
-
   const updated = {
     ...current,
     ...updatedFields,
@@ -231,13 +291,19 @@ export const updateCompany = (id, updatedFields) => {
   return updated;
 };
 
-export const deleteCompany = (id) => {
-  const companies = getCompanies();
+export const deleteCompany = async (id) => {
+  try {
+    await api.delete(`/companies/${id}`);
+    return true;
+  } catch (error) {
+    console.warn('Backend delete company error, using local:', error.message);
+  }
+  const companies = await getCompanies();
   const updated = companies.filter((c) => c.id !== id);
   saveCompanies(updated);
   return true;
 };
 
-export const toggleCompanyDriveStatus = (id, newStatus) => {
+export const toggleCompanyDriveStatus = async (id, newStatus) => {
   return updateCompany(id, { status: newStatus });
 };
