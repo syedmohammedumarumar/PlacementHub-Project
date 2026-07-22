@@ -1,0 +1,154 @@
+// Initial Mock Data for Interview Experience Management
+
+const INITIAL_EXPERIENCES = [
+  {
+    id: 'EXP-101',
+    studentName: 'Aarav Sharma',
+    usn: '1PH22CS001',
+    company: 'Google Inc.',
+    role: 'Software Development Engineer (SDE-1)',
+    verdict: 'Selected / Offer Received',
+    difficulty: 'Hard',
+    status: 'Approved',
+    submittedDate: '2026-07-15',
+    technicalQuestions: [
+      'Find the median of two sorted arrays in logarithmic time complexity O(log(min(N, M))).',
+      'Design a distributed rate limiter using Redis token bucket algorithm.',
+      'Explain garbage collection in Java JVM and difference between G1 garbage collector and ZGC.'
+    ],
+    codingQuestions: [
+      'LeetCode 4: Median of Two Sorted Arrays',
+      'LeetCode 124: Binary Tree Maximum Path Sum'
+    ],
+    hrQuestions: [
+      'Tell me about a time when you faced a technical conflict in a team project and how you resolved it.',
+      'Why Google? Which Google Cloud service interests you the most?'
+    ],
+    tips: 'Focus heavily on dynamic programming and graph algorithms. Write clean code and explain your thought process out loud to the interviewer.'
+  },
+  {
+    id: 'EXP-102',
+    studentName: 'Rohan Mehta',
+    usn: '1PH22IT042',
+    company: 'Microsoft',
+    role: 'Software Engineer',
+    verdict: 'Selected / Offer Received',
+    difficulty: 'Medium',
+    status: 'Approved',
+    submittedDate: '2026-07-16',
+    technicalQuestions: [
+      'Construct a Binary Tree from Preorder and Inorder Traversal.',
+      'Explain Deadlock conditions in Operating Systems and how to prevent them.',
+      'Difference between Process and Thread, and Virtual Memory management.'
+    ],
+    codingQuestions: [
+      'LeetCode 105: Construct Binary Tree from Preorder and Inorder Traversal',
+      'LeetCode 200: Number of Islands'
+    ],
+    hrQuestions: [
+      'Describe a project where you took initiative outside of your course curriculum.',
+      'Where do you see yourself in 3 years at Microsoft?'
+    ],
+    tips: 'Brush up CS fundamentals (OS, DBMS, Networks) thoroughly for Microsoft rounds.'
+  },
+  {
+    id: 'EXP-103',
+    studentName: 'Sneha Reddy',
+    usn: '1PH22CS089',
+    company: 'Amazon',
+    role: 'SDE-1',
+    verdict: 'Selected / Offer Received',
+    difficulty: 'Hard',
+    status: 'Approved',
+    submittedDate: '2026-07-12',
+    technicalQuestions: [
+      'Given an array of integers representing house values, return the maximum money you can rob without alerting neighbors.',
+      'System Design: Design an LRU Cache with O(1) get and put operations.'
+    ],
+    codingQuestions: [
+      'LeetCode 198: House Robber',
+      'LeetCode 146: LRU Cache'
+    ],
+    hrQuestions: [
+      'Amazon Leadership Principle: Have Backbone; Disagree and Commit — Give a real example from your college project.',
+      'Customer Obsession: How did you design a user interface keeping end users in mind?'
+    ],
+    tips: 'Prepare 2-3 stories for EVERY Amazon Leadership Principle using the STAR format (Situation, Task, Action, Result).'
+  },
+  {
+    id: 'EXP-104',
+    studentName: 'Priya Nair',
+    usn: '1PH22EC018',
+    company: 'Qualcomm',
+    role: 'Hardware Engineer',
+    verdict: 'Rejected at Round 2',
+    difficulty: 'Medium',
+    status: 'Pending Review',
+    submittedDate: '2026-07-02',
+    technicalQuestions: [
+      'Write C code to check if a machine is Little Endian or Big Endian.',
+      'Implement a circular queue using C array pointers.',
+      'Explain setup time and hold time violations in digital flip-flops.'
+    ],
+    codingQuestions: [
+      'C Pointer manipulation & Bitwise Operations'
+    ],
+    hrQuestions: [
+      'Why Qualcomm over pure software companies?'
+    ],
+    tips: 'Revise C pointers, volatile keyword, bit manipulation, and digital electronics concepts.'
+  }
+];
+
+const STORAGE_KEY = 'placementhub_admin_experiences';
+
+export const getExperiences = () => {
+  try {
+    const data = localStorage.getItem(STORAGE_KEY);
+    if (!data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_EXPERIENCES));
+      return INITIAL_EXPERIENCES;
+    }
+    return JSON.parse(data);
+  } catch (err) {
+    return INITIAL_EXPERIENCES;
+  }
+};
+
+export const saveExperiences = (experiences) => {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(experiences));
+};
+
+export const addExperience = (data) => {
+  const list = getExperiences();
+  const newItem = {
+    ...data,
+    id: `EXP-${Date.now().toString().slice(-4)}`,
+    status: data.status || 'Pending Review',
+    submittedDate: new Date().toISOString().split('T')[0],
+    technicalQuestions: Array.isArray(data.technicalQuestions) ? data.technicalQuestions : [],
+    codingQuestions: Array.isArray(data.codingQuestions) ? data.codingQuestions : [],
+    hrQuestions: Array.isArray(data.hrQuestions) ? data.hrQuestions : []
+  };
+  saveExperiences([newItem, ...list]);
+  return newItem;
+};
+
+export const updateExperience = (id, updatedFields) => {
+  const list = getExperiences();
+  const index = list.findIndex((e) => e.id === id);
+  if (index === -1) return null;
+  list[index] = { ...list[index], ...updatedFields };
+  saveExperiences(list);
+  return list[index];
+};
+
+export const deleteExperience = (id) => {
+  const list = getExperiences();
+  saveExperiences(list.filter((e) => e.id !== id));
+  return true;
+};
+
+export const updateModerationStatus = (id, newStatus) => {
+  return updateExperience(id, { status: newStatus });
+};

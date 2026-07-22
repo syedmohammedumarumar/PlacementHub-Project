@@ -1,0 +1,133 @@
+// Initial Mock Data for Placement Calendar Module
+
+const INITIAL_EVENTS = [
+  {
+    id: 'EVT-101',
+    title: 'Google SDE Campus Placement Drive',
+    company: 'Google Inc.',
+    type: 'Placement Drive',
+    date: '2026-08-14',
+    time: '09:00 AM - 05:00 PM',
+    location: 'Main Auditorium & CS Labs',
+    description: 'Online coding assessment followed by technical interview rounds for shortlisted SDE-1 candidates.',
+    depts: ['CSE', 'IT', 'ECE'],
+    color: 'var(--primary)'
+  },
+  {
+    id: 'EVT-102',
+    title: 'Microsoft Pre-Placement Talk (PPT)',
+    company: 'Microsoft',
+    type: 'Pre-Placement Talk',
+    date: '2026-08-12',
+    time: '02:00 PM - 04:00 PM',
+    location: 'Virtual Zoom Seminar',
+    description: 'Interactive session with Microsoft recruiters discussing job roles, culture, and interview prep tips.',
+    depts: ['CSE', 'IT', 'ECE', 'EEE'],
+    color: '#6366f1'
+  },
+  {
+    id: 'EVT-103',
+    title: 'Amazon Registration Deadline',
+    company: 'Amazon',
+    type: 'Registration Deadline',
+    date: '2026-08-17',
+    time: '11:59 PM (Strict)',
+    location: 'PlacementHub Portal',
+    description: 'Last date for eligible students (CGPA 7.5+) to submit resume and register for Amazon SDE campus drive.',
+    depts: ['CSE', 'IT', 'ECE'],
+    color: 'var(--danger)'
+  },
+  {
+    id: 'EVT-104',
+    title: 'Goldman Sachs Quant Interview Round 1',
+    company: 'Goldman Sachs',
+    type: 'Interview Round',
+    date: '2026-08-28',
+    time: '10:00 AM - 01:00 PM',
+    location: 'CDC Seminar Hall 2',
+    description: 'Technical interviews for shortlisted candidates covering Math, Algorithms, and System Design.',
+    depts: ['CSE', 'IT', 'ECE', 'EEE', 'MECH'],
+    color: '#f59e0b'
+  },
+  {
+    id: 'EVT-105',
+    title: 'Infosys System Engineer Drive Registration',
+    company: 'Infosys',
+    type: 'Registration Deadline',
+    date: '2026-08-05',
+    time: '06:00 PM',
+    location: 'PlacementHub Portal',
+    description: 'Registration closes for Infosys Specialist Programmer and SE roles.',
+    depts: ['CSE', 'IT', 'ECE', 'EEE', 'MECH', 'CIVIL'],
+    color: 'var(--danger)'
+  },
+  {
+    id: 'EVT-106',
+    title: 'Qualcomm Embedded Systems Interview Round 2',
+    company: 'Qualcomm',
+    type: 'Interview Round',
+    date: '2026-08-20',
+    time: '09:30 AM - 01:30 PM',
+    location: 'ECE Lab Block B',
+    description: 'Final technical and HR rounds for Qualcomm Hardware & Embedded Engineer roles.',
+    depts: ['ECE', 'EEE'],
+    color: '#f59e0b'
+  }
+];
+
+const STORAGE_KEY = 'placementhub_admin_calendar_events';
+
+export const getEvents = () => {
+  try {
+    const data = localStorage.getItem(STORAGE_KEY);
+    if (!data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_EVENTS));
+      return INITIAL_EVENTS;
+    }
+    return JSON.parse(data);
+  } catch (err) {
+    return INITIAL_EVENTS;
+  }
+};
+
+export const saveEvents = (events) => {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(events));
+};
+
+export const addEvent = (eventData) => {
+  const list = getEvents();
+  const newEvent = {
+    ...eventData,
+    id: `EVT-${Date.now().toString().slice(-4)}`,
+    depts: Array.isArray(eventData.depts) ? eventData.depts : ['CSE', 'IT'],
+    color:
+      eventData.type === 'Placement Drive' ? 'var(--primary)' :
+      eventData.type === 'Pre-Placement Talk' ? '#6366f1' :
+      eventData.type === 'Registration Deadline' ? 'var(--danger)' : '#f59e0b'
+  };
+  saveEvents([newEvent, ...list]);
+  return newEvent;
+};
+
+export const updateEvent = (id, updatedFields) => {
+  const list = getEvents();
+  const index = list.findIndex((e) => e.id === id);
+  if (index === -1) return null;
+  const updated = {
+    ...list[index],
+    ...updatedFields,
+    color:
+      updatedFields.type === 'Placement Drive' ? 'var(--primary)' :
+      updatedFields.type === 'Pre-Placement Talk' ? '#6366f1' :
+      updatedFields.type === 'Registration Deadline' ? 'var(--danger)' : '#f59e0b'
+  };
+  list[index] = updated;
+  saveEvents(list);
+  return updated;
+};
+
+export const deleteEvent = (id) => {
+  const list = getEvents();
+  saveEvents(list.filter((e) => e.id !== id));
+  return true;
+};
