@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import companyService from '../../../../services/companyService';
 import CompanyCard from '../../components/CompanyCard/CompanyCard';
-import CompanySearch from '../../components/CompanySearch/CompanySearch';
+import CompanySearch, { PACKAGES } from '../../components/CompanySearch/CompanySearch';
 import Pagination from '../../../../components/Pagination/Pagination';
 import EmptyState from '../../../../components/EmptyState/EmptyState';
 import { Building2 } from 'lucide-react';
@@ -55,6 +55,8 @@ const CompanyList = () => {
     search: '',
     type: 'All',
     status: 'All',
+    branch: 'All',
+    package: 'All',
   });
 
   // Fetch all companies on initial mount
@@ -82,9 +84,23 @@ const CompanyList = () => {
         c.name.toLowerCase().includes(q) ||
         c.role.toLowerCase().includes(q) ||
         c.location.toLowerCase().includes(q);
-      const matchesType = filters.type === 'All' || c.type === filters.type;
+      const matchesType   = filters.type   === 'All' || c.type   === filters.type;
       const matchesStatus = filters.status === 'All' || c.status === filters.status;
-      return matchesSearch && matchesType && matchesStatus;
+
+      // Branch filter: company must list the selected branch
+      const matchesBranch =
+        filters.branch === 'All' ||
+        (Array.isArray(c.branches) && c.branches.includes(filters.branch));
+
+      // Package filter: parse numeric LPA from e.g. "45 LPA"
+      const pkgConf = PACKAGES.find((p) => p.value === filters.package);
+      let matchesPackage = true;
+      if (pkgConf && pkgConf.value !== 'All') {
+        const numeric = parseFloat(String(c.package).replace(/[^0-9.]/g, ''));
+        matchesPackage = !isNaN(numeric) && numeric >= pkgConf.min && numeric < pkgConf.max;
+      }
+
+      return matchesSearch && matchesType && matchesStatus && matchesBranch && matchesPackage;
     });
   }, [allCompanies, filters]);
 
@@ -167,7 +183,7 @@ const CompanyList = () => {
           action={
             <button
               className="btn btn-outline btn-md"
-              onClick={() => setFilters({ search: '', type: 'All', status: 'All' })}
+              onClick={() => setFilters({ search: '', type: 'All', status: 'All', branch: 'All', package: 'All' })}
             >
               Clear Filters
             </button>

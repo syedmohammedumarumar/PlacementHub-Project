@@ -9,7 +9,7 @@ const actions = [
     description: 'Analyze resume & score readiness',
     icon: <FileUp size={24} />,
     color: '#3b82f6', // blue
-    path: '/readiness',
+    path: '/resume-analysis',
   },
   {
     title: 'Explore Roadmaps',

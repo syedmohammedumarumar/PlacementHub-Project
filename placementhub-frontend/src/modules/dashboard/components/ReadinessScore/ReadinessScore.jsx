@@ -2,20 +2,22 @@ import React from 'react';
 import { Target, CheckCircle2, Circle } from 'lucide-react';
 import './ReadinessScore.css';
 
-const ReadinessScore = ({ score = 75, checklist }) => {
+const ReadinessScore = ({ score, checklist }) => {
+  const displayScore = (score !== undefined && score !== null && !isNaN(score)) ? Number(score) : 78;
+
   // SVG circular properties
   const radius = 50;
   const strokeWidth = 8;
   const normalizedRadius = radius - strokeWidth * 2;
   const circumference = normalizedRadius * 2 * Math.PI;
-  const strokeDashoffset = circumference - (score / 100) * circumference;
+  const strokeDashoffset = circumference - (displayScore / 100) * circumference;
 
   const defaultChecklist = [
     { label: 'Upload & Parse Resume', completed: true, points: 30 },
     { label: 'Link LinkedIn & GitHub', completed: true, points: 15 },
     { label: 'Complete Academic Profiles', completed: true, points: 20 },
-    { label: 'Verify Email & Contact Details', completed: true, points: 10 },
-    { label: 'Attempt First Mock Test', completed: false, points: 25 },
+    { label: 'Verify Email & Contact Details', completed: true, points: 13 },
+    { label: 'Attempt First Mock Test', completed: false, points: 22 },
   ];
 
   const checklistItems = checklist || defaultChecklist;
@@ -29,7 +31,7 @@ const ReadinessScore = ({ score = 75, checklist }) => {
 
       <div className="score-meter-section">
         <div className="svg-container">
-          <svg height={radius * 2} width={radius * 2}>
+          <svg height={radius * 2} width={radius * 2} viewBox={`0 0 ${radius * 2} ${radius * 2}`}>
             <circle
               className="gauge-bg"
               stroke="#e2e8f0"
@@ -41,7 +43,7 @@ const ReadinessScore = ({ score = 75, checklist }) => {
             />
             <circle
               className="gauge-progress"
-              stroke="var(--primary)"
+              stroke="var(--primary, #4f46e5)"
               fill="transparent"
               strokeWidth={strokeWidth}
               strokeDasharray={circumference + ' ' + circumference}
@@ -53,7 +55,7 @@ const ReadinessScore = ({ score = 75, checklist }) => {
             />
           </svg>
           <div className="score-text-wrapper">
-            <span className="score-number">{score}</span>
+            <span className="score-number">{displayScore}</span>
             <span className="score-total">/100</span>
           </div>
         </div>

@@ -1,9 +1,12 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import PrivateRoutes from './PrivateRoutes';
 import PublicRoutes from './PublicRoutes';
 import MainLayout from '../layouts/MainLayout/MainLayout';
 import AuthLayout from '../layouts/AuthLayout/AuthLayout';
+import ErrorBoundary from '../components/ErrorBoundary';
+import LoadingSpinner from '../pages/Discussions/LoadingSpinner';
+import NotFoundPage from '../pages/Error/NotFoundPage';
 
 // Phase 2 — Real Auth Pages
 import LoginPage from '../pages/Auth/Login/LoginPage';
@@ -15,25 +18,24 @@ import ProfileSetupPage from '../pages/ProfileSetup/ProfileSetupPage';
 // Phase 3 — Real Dashboard & Company Pages
 import Dashboard from '../modules/dashboard/Dashboard';
 import CompanyList from '../modules/company/pages/CompanyList/CompanyList';
+import CompanyDetails from '../modules/company/pages/CompanyDetails/CompanyDetails';
 
-// Placeholder pages (for features not yet built)
-const ProfilePlaceholder = () => <div style={{ padding: '2rem' }}><h2>Profile</h2></div>;
-const CompanyDetailsPlaceholder = () => <div style={{ padding: '2rem' }}><h2>Company Details — Phase 4B</h2></div>;
-const RoadmapBeginnerPlaceholder = () => <div style={{ padding: '2rem' }}><h2>Beginner Roadmap</h2></div>;
-const RoadmapCompanyPlaceholder = () => <div style={{ padding: '2rem' }}><h2>Company Roadmap</h2></div>;
-const ExperiencesPlaceholder = () => <div style={{ padding: '2rem' }}><h2>Interview Experiences</h2></div>;
-const CalendarPlaceholder = () => <div style={{ padding: '2rem' }}><h2>Placement Calendar</h2></div>;
-const ReadinessPlaceholder = () => <div style={{ padding: '2rem' }}><h2>Readiness Score</h2></div>;
-const DiscussionsPlaceholder = () => <div style={{ padding: '2rem' }}><h2>Discussions</h2></div>;
-const NotFoundPage = () => (
-  <div style={{ padding: '3rem', textAlign: 'center' }}>
-    <h2 style={{ fontSize: '4rem' }}>404</h2>
-    <p style={{ color: '#64748b' }}>Page not found.</p>
-  </div>
-);
+import StudentProfile from '../pages/StudentProfile/StudentProfile';
+import ExperiencesPage from '../pages/Experiences/ExperiencesPage';
+import CalendarPage from '../pages/Calendar/CalendarPage';
+import ResumeAnalysisPage from '../pages/ResumeAnalysis/ResumeAnalysisPage';
+import ReadinessScorePage from '../pages/ReadinessScore/ReadinessScorePage';
+import SuggestionsPage from '../pages/Suggestions/SuggestionsPage';
+const AskQuestionPage = lazy(() => import('../pages/Discussions/AskQuestionPage'));
+const MyQuestionsPage = lazy(() => import('../pages/Discussions/MyQuestionsPage'));
+const QuestionDetailsPage = lazy(() => import('../pages/Discussions/QuestionDetailsPage'));
+const DiscussionsPage = lazy(() => import('../pages/Discussions/DiscussionsPage'));
+const RoadmapsPage = lazy(() => import('../pages/Roadmaps/RoadmapsPage'));
 
 const AppRoutes = () => {
   return (
+    <ErrorBoundary>
+      <Suspense fallback={<LoadingSpinner />}>
     <Routes>
       {/* Public Routes — wrapped in AuthLayout */}
       <Route element={<PublicRoutes />}>
@@ -50,21 +52,32 @@ const AppRoutes = () => {
         <Route element={<MainLayout />}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/profile-setup" element={<ProfileSetupPage />} />
-          <Route path="/profile" element={<ProfilePlaceholder />} />
+          <Route path="/profile" element={<StudentProfile />} />
           <Route path="/companies" element={<CompanyList />} />
-          <Route path="/companies/:id" element={<CompanyDetailsPlaceholder />} />
-          <Route path="/roadmaps/beginner" element={<RoadmapBeginnerPlaceholder />} />
-          <Route path="/roadmaps/company" element={<RoadmapCompanyPlaceholder />} />
-          <Route path="/experiences" element={<ExperiencesPlaceholder />} />
-          <Route path="/calendar" element={<CalendarPlaceholder />} />
-          <Route path="/readiness" element={<ReadinessPlaceholder />} />
-          <Route path="/discussions" element={<DiscussionsPlaceholder />} />
+          <Route path="/companies/:id" element={<CompanyDetails />} />
+          <Route path="/roadmaps/beginner" element={<RoadmapsPage />} />
+          <Route path="/roadmaps/company" element={<RoadmapsPage />} />
+          <Route path="/roadmaps/resources" element={<RoadmapsPage />} />
+          <Route path="/roadmaps/progress" element={<RoadmapsPage />} />
+          <Route path="/roadmaps/mocktests" element={<RoadmapsPage />} />
+          <Route path="/roadmaps" element={<RoadmapsPage />} />
+          <Route path="/experiences" element={<ExperiencesPage />} />
+          <Route path="/calendar" element={<CalendarPage />} />
+          <Route path="/readiness" element={<ReadinessScorePage />} />
+          <Route path="/resume-analysis" element={<ResumeAnalysisPage />} />
+          <Route path="/discussions" element={<DiscussionsPage />} />
+          <Route path="/ask-question" element={<AskQuestionPage />} />
+          <Route path="/questions" element={<MyQuestionsPage />} />
+          <Route path="/questions/:id" element={<QuestionDetailsPage />} />
+          <Route path="/suggestions" element={<SuggestionsPage />} />
         </Route>
       </Route>
 
       <Route path="/" element={<Navigate to="/dashboard" replace />} />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
+      </Suspense>
+    </ErrorBoundary>
   );
 };
 

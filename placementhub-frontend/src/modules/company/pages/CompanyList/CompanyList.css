@@ -30,10 +30,15 @@
   justify-content: center;
   width: 56px;
   height: 56px;
-  background: linear-gradient(135deg, rgba(79, 70, 229, 0.12), rgba(6, 182, 212, 0.08));
+  background: linear-gradient(135deg, rgba(79, 70, 229, 0.15), rgba(6, 182, 212, 0.08));
   border-radius: var(--radius-md);
   color: var(--primary);
   flex-shrink: 0;
+  box-shadow: 0 0 0 1px rgba(79, 70, 229, 0.1), 0 4px 12px rgba(79, 70, 229, 0.08);
+  transition: var(--transition);
+}
+.company-list-header__icon:hover {
+  transform: rotate(-5deg) scale(1.08);
 }
 
 .company-list-header__title {
@@ -107,13 +112,13 @@
 }
 
 .company-grid__item {
-  animation: cardEntrance 0.35s ease both;
+  animation: cardEntrance 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @keyframes cardEntrance {
   from {
     opacity: 0;
-    transform: translateY(16px) scale(0.97);
+    transform: translateY(24px) scale(0.96);
   }
   to {
     opacity: 1;
@@ -140,18 +145,20 @@
 .skeleton-box {
   background: linear-gradient(
     90deg,
-    var(--bg-secondary) 25%,
-    var(--bg-tertiary) 50%,
-    var(--bg-secondary) 75%
+    var(--bg-secondary) 0%,
+    var(--bg-tertiary)  35%,
+    rgba(255,255,255,0.06) 50%,
+    var(--bg-tertiary)  65%,
+    var(--bg-secondary) 100%
   );
-  background-size: 200% 100%;
-  animation: loading-shimmer 1.5s infinite linear;
+  background-size: 300% 100%;
+  animation: shimmer 1.8s ease-in-out infinite;
   border-radius: var(--radius-sm);
   width: 100%;
 }
 
-@keyframes loading-shimmer {
-  0% { background-position: 200% 0; }
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
   100% { background-position: -200% 0; }
 }
 
@@ -187,9 +194,29 @@
     flex-direction: column;
     align-items: flex-start;
     padding: 1.25rem;
+    gap: 1rem;
   }
   .company-list-summary-chips {
     width: 100%;
     justify-content: flex-start;
+    gap: 0.5rem;
+  }
+  .summary-chip {
+    min-width: 52px;
+    padding: 0.4rem 0.75rem;
+  }
+  .company-list-footer {
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .company-list-page-info {
+    text-align: center;
+  }
+}
+
+@media (max-width: 400px) {
+  .company-list-header__title {
+    font-size: 1.35rem;
   }
 }

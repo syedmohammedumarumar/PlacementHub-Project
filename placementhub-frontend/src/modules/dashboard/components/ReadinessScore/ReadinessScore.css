@@ -38,14 +38,20 @@
   position: relative;
   width: 100px;
   height: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 .svg-container svg {
   transform: rotate(-90deg);
+  width: 100px;
+  height: 100px;
 }
 
 .gauge-bg {
-  stroke: var(--bg-tertiary);
+  stroke: var(--border-color, #e2e8f0);
   transition: stroke 0.3s ease;
 }
 
@@ -55,24 +61,27 @@
 
 .score-text-wrapper {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
+  inset: 0;
   display: flex;
   align-items: baseline;
   justify-content: center;
+  z-index: 2;
+  pointer-events: none;
+  margin-top: 36px;
 }
 
 .score-number {
-  font-size: 1.5rem;
+  font-size: 1.65rem;
   font-weight: 800;
-  color: var(--text-primary);
+  color: var(--text-primary, #0f172a);
+  line-height: 1;
 }
 
 .score-total {
-  font-size: 0.8rem;
-  color: var(--text-muted);
+  font-size: 0.75rem;
+  color: var(--text-muted, #64748b);
   font-weight: 600;
+  margin-left: 2px;
 }
 
 .score-status {

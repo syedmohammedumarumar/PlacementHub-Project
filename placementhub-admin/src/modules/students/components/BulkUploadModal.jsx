@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Upload, FileSpreadsheet, Download, CheckCircle2, AlertCircle, FileText } from 'lucide-react';
+import { Upload, FileSpreadsheet, Download, CheckCircle2 } from 'lucide-react';
 import { Modal, Button, Table } from '../../../components';
 import './BulkUploadModal.css';
 

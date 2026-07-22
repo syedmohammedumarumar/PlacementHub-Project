@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { HelpCircle, Clock, Award, Plus, X, Save, CheckCircle2 } from 'lucide-react';
+import { HelpCircle, Clock, Award, Plus, X, Save } from 'lucide-react';
 import { Modal, Input, Select, Button } from '../../../components';
 import './LMSModal.css';
 

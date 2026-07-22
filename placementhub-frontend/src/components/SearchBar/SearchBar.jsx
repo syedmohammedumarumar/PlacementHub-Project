@@ -1,26 +1,38 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Search, X } from 'lucide-react';
 import './SearchBar.css';
 
 const SearchBar = ({
+  value = '',
   placeholder = 'Search...',
   onSearch,
   debounceTime = 300,
   className = '',
 }) => {
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(value);
+
+  // Sync internal state with value prop (e.g. when filters are cleared)
+  useEffect(() => {
+    setQuery(value);
+  }, [value]);
+
+  // Keep latest onSearch callback ref to prevent unnecessary useEffect trigger cycles
+  const onSearchRef = useRef(onSearch);
+  useEffect(() => {
+    onSearchRef.current = onSearch;
+  }, [onSearch]);
 
   useEffect(() => {
     const handler = setTimeout(() => {
-      if (onSearch) {
-        onSearch(query);
+      if (onSearchRef.current) {
+        onSearchRef.current(query);
       }
     }, debounceTime);
 
     return () => {
       clearTimeout(handler);
     };
-  }, [query, debounceTime, onSearch]);
+  }, [query, debounceTime]);
 
   const handleClear = () => {
     setQuery('');

@@ -1,8 +1,7 @@
 import React, { useState, useEffect, useContext, useMemo } from 'react';
 import {
   BookOpen, FileText, HelpCircle, Plus, Edit3, Trash2, Search,
-  Download, ExternalLink, Clock, Users, Layers, Award, CheckCircle2,
-  Briefcase, Globe, Sparkles
+  ExternalLink, Clock, CheckCircle2
 } from 'lucide-react';
 import { AdminContext } from '../../../../context/AdminContext';
 import { useNotification } from '../../../../context/NotificationContext';

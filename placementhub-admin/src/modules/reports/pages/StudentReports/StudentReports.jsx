@@ -1,11 +1,11 @@
 import React, { useState, useEffect, useContext, useMemo } from 'react';
 import {
   FileSpreadsheet, BarChart3, PieChart, TrendingUp, Award, Building2,
-  Users, DollarSign, Download, Filter, FileText, ArrowRight
+  DollarSign, Download, Filter
 } from 'lucide-react';
 import { AdminContext } from '../../../../context/AdminContext';
 import { useNotification } from '../../../../context/NotificationContext';
-import { Button, Table, Input, Select } from '../../../../components';
+import { Button, Table, Input } from '../../../../components';
 import {
   getDepartmentPlacementReport,
   getCompanyHiringReport,

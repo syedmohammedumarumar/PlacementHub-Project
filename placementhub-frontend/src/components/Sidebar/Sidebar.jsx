@@ -2,7 +2,7 @@ import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard, Building2, Map, Users, Calendar,
-  Target, MessageSquare, User, X
+  Target, FileText, MessageSquare, User, X
 } from 'lucide-react';
 import './Sidebar.css';
 
@@ -13,6 +13,7 @@ const navItems = [
   { label: 'Experiences', path: '/experiences', icon: <Users size={20} /> },
   { label: 'Calendar', path: '/calendar', icon: <Calendar size={20} /> },
   { label: 'Readiness', path: '/readiness', icon: <Target size={20} /> },
+  { label: 'Resume Analysis', path: '/resume-analysis', icon: <FileText size={20} /> },
   { label: 'Discussions', path: '/discussions', icon: <MessageSquare size={20} /> },
   { label: 'Profile', path: '/profile', icon: <User size={20} /> },
 ];
@@ -37,17 +38,23 @@ const Sidebar = ({ isOpen, onClose }) => {
         </div>
 
         <nav className="sidebar-nav">
-          {navItems.map((item) => (
-            <Link
-              key={item.path}
-              to={item.path}
-              onClick={onClose}
-              className={`sidebar-nav-item ${location.pathname.startsWith(item.path) ? 'active' : ''}`}
-            >
-              <span className="sidebar-nav-icon">{item.icon}</span>
-              <span className="sidebar-nav-label">{item.label}</span>
-            </Link>
-          ))}
+          {navItems.map((item) => {
+            const isActive = item.path.startsWith('/roadmaps')
+              ? location.pathname.startsWith('/roadmaps')
+              : location.pathname.startsWith(item.path);
+
+            return (
+              <Link
+                key={item.path}
+                to={item.path}
+                onClick={onClose}
+                className={`sidebar-nav-item ${isActive ? 'active' : ''}`}
+              >
+                <span className="sidebar-nav-icon">{item.icon}</span>
+                <span className="sidebar-nav-label">{item.label}</span>
+              </Link>
+            );
+          })}
         </nav>
       </aside>
     </>

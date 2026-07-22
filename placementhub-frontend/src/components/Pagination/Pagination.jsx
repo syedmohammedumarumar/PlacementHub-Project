@@ -61,10 +61,12 @@ const Pagination = ({
         size="sm"
         disabled={currentPage === totalPages}
         onClick={handleNext}
-        icon={<ChevronRight size={16} />}
         aria-label="Next Page"
       >
-        Next
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
+          Next
+          <ChevronRight size={16} />
+        </span>
       </Button>
     </div>
   );
