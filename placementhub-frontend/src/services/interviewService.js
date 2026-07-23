@@ -117,6 +117,24 @@ const MOCK_EXPERIENCES = [
   }
 ];
 
+const STORAGE_KEY = 'placementhub_student_experiences';
+
+const getStoredExperiences = () => {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    let stored = raw ? JSON.parse(raw) : [];
+    const existingIds = new Set(stored.map((e) => String(e.id)));
+    const missing = MOCK_EXPERIENCES.filter((e) => !existingIds.has(String(e.id)));
+    if (missing.length > 0) {
+      stored = [...missing, ...stored];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
+    }
+    return stored;
+  } catch (err) {
+    return MOCK_EXPERIENCES;
+  }
+};
+
 export const interviewService = {
   getExperiences: async (filters = {}) => {
     try {
@@ -141,16 +159,16 @@ export const interviewService = {
       console.warn('Backend interview experiences API fallback:', error.message);
     }
 
-    let filtered = [...MOCK_EXPERIENCES];
+    let filtered = getStoredExperiences();
 
     if (filters.search) {
       const q = filters.search.toLowerCase();
       filtered = filtered.filter(
         (e) =>
-          e.studentName.toLowerCase().includes(q) ||
-          e.companyName.toLowerCase().includes(q) ||
-          e.role.toLowerCase().includes(q) ||
-          e.experience.toLowerCase().includes(q)
+          (e.studentName && e.studentName.toLowerCase().includes(q)) ||
+          (e.companyName && e.companyName.toLowerCase().includes(q)) ||
+          (e.role && e.role.toLowerCase().includes(q)) ||
+          (e.experience && e.experience.toLowerCase().includes(q))
       );
     }
 
@@ -190,18 +208,45 @@ export const interviewService = {
       console.warn('Backend interview experience details API fallback:', error.message);
     }
 
-    const exp = MOCK_EXPERIENCES.find((e) => e.id === parseInt(id));
+    const allExps = getStoredExperiences();
+    const exp = allExps.find((e) => String(e.id) === String(id));
     return exp || null;
   },
 
   createExperience: async (data) => {
     try {
       const response = await api.post('/interview-experiences', data);
-      return response.data;
+      if (response.data && response.data.data) return response.data.data;
     } catch (error) {
-      console.warn('Backend interview experience submission error:', error.message);
-      return { success: true, message: 'Experience submitted for admin approval' };
+      console.warn('Backend interview experience submission error, storing locally:', error.message);
     }
+
+    const currentList = getStoredExperiences();
+    const newExp = {
+      id: Date.now(),
+      studentName: data.studentName || 'You (Student)',
+      avatar: '🎓',
+      companyName: data.companyName,
+      role: data.role,
+      verdict: data.verdict || 'Selected',
+      difficulty: data.difficulty || 'Medium',
+      cgpa: data.cgpa || '8.2',
+      date: new Date().toISOString().split('T')[0],
+      experience: data.experience,
+      studentTips: data.studentTips ? [data.studentTips] : ['Stay confident and review CS core concepts.'],
+      rounds: data.rounds || [
+        { roundNumber: 1, title: 'Online Assessment', summary: 'Coding assessment' },
+        { roundNumber: 2, title: 'Technical Interview', summary: 'Core computer science & DSA' }
+      ]
+    };
+
+    const updated = [newExp, ...currentList];
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+    } catch (e) {
+      console.error(e);
+    }
+    return newExp;
   }
 };
 
