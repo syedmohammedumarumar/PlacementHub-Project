@@ -114,12 +114,15 @@ export const getDiscussions = async () => {
     console.warn('Backend discussions API fallback:', error.message);
   }
   try {
-    const data = localStorage.getItem(STORAGE_KEY);
-    if (!data) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_DISCUSSIONS));
-      return INITIAL_DISCUSSIONS;
+    const raw = localStorage.getItem(STORAGE_KEY);
+    let stored = raw ? JSON.parse(raw) : [];
+    const existingIds = new Set(stored.map(d => String(d.id)));
+    const missing = INITIAL_DISCUSSIONS.filter(d => !existingIds.has(String(d.id)));
+    if (missing.length > 0) {
+      stored = [...stored, ...missing];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
     }
-    return JSON.parse(data);
+    return stored;
   } catch (err) {
     return INITIAL_DISCUSSIONS;
   }

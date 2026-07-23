@@ -36,7 +36,14 @@ export const Select = ({
 
   const handleSelect = (option) => {
     if (option.disabled) return;
-    onChange(option.value);
+    if (typeof onChange === 'function') {
+      const syntheticEvent = {
+        target: { value: option.value, name: label },
+        value: option.value,
+        toString: () => option.value
+      };
+      onChange(syntheticEvent, option.value);
+    }
     setIsOpen(false);
     setSearchTerm('');
   };

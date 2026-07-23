@@ -54,7 +54,8 @@ export const RoadmapModal = ({ isOpen, onClose, onSubmit, initialData = null }) 
   }, [initialData, isOpen]);
 
   const handleChange = (field) => (e) => {
-    setFormData((prev) => ({ ...prev, [field]: e.target.value }));
+    const val = (e && e.target !== undefined) ? e.target.value : e;
+    setFormData((prev) => ({ ...prev, [field]: val }));
   };
 
   const handleAddModule = (e) => {

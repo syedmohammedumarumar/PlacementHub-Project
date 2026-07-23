@@ -62,21 +62,21 @@ export const CompanyFilter = ({
           label="Industry / Domain"
           options={industryOptions}
           value={industry}
-          onChange={(e) => setIndustry(e.target.value)}
+          onChange={(val) => setIndustry(val && val.target ? val.target.value : val)}
         />
 
         <Select
           label="Placement Drive Status"
           options={statusOptions}
           value={status}
-          onChange={(e) => setStatus(e.target.value)}
+          onChange={(val) => setStatus(val && val.target ? val.target.value : val)}
         />
 
         <Select
           label="Minimum Package (CTC)"
           options={minCtcOptions}
           value={minCtc}
-          onChange={(e) => setMinCtc(e.target.value)}
+          onChange={(val) => setMinCtc(val && val.target ? val.target.value : val)}
         />
       </div>
 

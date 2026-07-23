@@ -5,7 +5,7 @@ import {
 } from 'lucide-react';
 import { AdminContext } from '../../../../context/AdminContext';
 import { useNotification } from '../../../../context/NotificationContext';
-import { Button, Table, Pagination, Modal } from '../../../../components';
+import { Button, Pagination, Modal } from '../../../../components';
 import { ExperienceFilter } from '../../components/ExperienceFilter/ExperienceFilter';
 import { ExperienceFormModal } from '../../components/ExperienceFormModal';
 import { ExperienceDetailsModal } from '../../components/ExperienceDetailsModal';
@@ -50,15 +50,22 @@ export const ExperienceList = () => {
     fetchExperiences();
   }, [setActivePageTitle]);
 
-  const fetchExperiences = () => {
+  const fetchExperiences = async () => {
     setLoading(true);
-    const data = getExperiences();
-    setExperiences(data);
-    setLoading(false);
+    try {
+      const data = await getExperiences();
+      setExperiences(Array.isArray(data) ? data : []);
+    } catch (error) {
+      console.error('Error fetching experiences:', error);
+      setExperiences([]);
+    } finally {
+      setLoading(false);
+    }
   };
 
   // Filter logic
   const filteredExperiences = useMemo(() => {
+    if (!Array.isArray(experiences)) return [];
     return experiences.filter((item) => {
       if (searchTerm.trim()) {
         const query = searchTerm.toLowerCase();
@@ -331,28 +338,50 @@ export const ExperienceList = () => {
 
       {/* Table & Pagination */}
       <div className="exp-table-card">
-        <Table
-          columns={columns}
-          data={paginatedExperiences}
-          isLoading={loading}
-          keyField="id"
-          emptyText="No interview experiences match the selected filter criteria."
-        />
-
-        {filteredExperiences.length > pageSize && (
-          <div style={{ padding: '1rem 1.5rem', borderTop: '1px solid var(--border-color)' }}>
-            <Pagination
-              currentPage={currentPage}
-              totalCount={filteredExperiences.length}
-              pageSize={pageSize}
-              onPageChange={(page) => setCurrentPage(page)}
-              onPageSizeChange={(sz) => {
-                setPageSize(sz);
-                setCurrentPage(1);
-              }}
-            />
+        {loading ? (
+          <div style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-muted)' }}>Loading interview experiences...</div>
+        ) : paginatedExperiences.length === 0 ? (
+          <div style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-muted)' }}>No interview experiences match the selected filter criteria.</div>
+        ) : (
+          <div style={{ overflowX: 'auto' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+              <thead>
+                <tr style={{ borderBottom: '1px solid var(--border-color)', backgroundColor: 'var(--bg-secondary)' }}>
+                  {columns.map(col => (
+                    <th key={col.key} style={{ padding: '0.75rem 1rem', textAlign: 'left', fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em', whiteSpace: 'nowrap' }}>
+                      {col.title}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {paginatedExperiences.map((row, idx) => (
+                  <tr key={row.id || idx} style={{ borderBottom: '1px solid var(--border-color)', transition: 'background 0.15s' }}
+                    onMouseEnter={e => e.currentTarget.style.backgroundColor = 'var(--bg-secondary)'}
+                    onMouseLeave={e => e.currentTarget.style.backgroundColor = ''}>
+                    {columns.map(col => (
+                      <td key={col.key} style={{ padding: '0.875rem 1rem', fontSize: '0.875rem', color: 'var(--text-primary)', verticalAlign: 'middle' }}>
+                        {col.render ? col.render(row) : row[col.key]}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         )}
+        <div style={{ padding: '0.75rem 1.5rem', borderTop: '1px solid var(--border-color)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
+          <span style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>
+            Showing <strong>{paginatedExperiences.length > 0 ? (currentPage - 1) * pageSize + 1 : 0}</strong> to <strong>{Math.min(currentPage * pageSize, filteredExperiences.length)}</strong> of <strong>{filteredExperiences.length}</strong> entries
+          </span>
+          <Pagination
+            currentPage={currentPage}
+            totalCount={filteredExperiences.length}
+            pageSize={pageSize}
+            onPageChange={(page) => setCurrentPage(page)}
+            onPageSizeChange={(sz) => { setPageSize(sz); setCurrentPage(1); }}
+          />
+        </div>
       </div>
 
       {/* Add / Edit Experience Modal */}

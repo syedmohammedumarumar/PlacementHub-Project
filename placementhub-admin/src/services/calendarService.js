@@ -104,12 +104,15 @@ export const getEvents = async () => {
     console.warn('Backend calendar events API fallback:', error.message);
   }
   try {
-    const data = localStorage.getItem(STORAGE_KEY);
-    if (!data) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_EVENTS));
-      return INITIAL_EVENTS;
+    const raw = localStorage.getItem(STORAGE_KEY);
+    let stored = raw ? JSON.parse(raw) : [];
+    const existingIds = new Set(stored.map(e => String(e.id)));
+    const missing = INITIAL_EVENTS.filter(e => !existingIds.has(String(e.id)));
+    if (missing.length > 0) {
+      stored = [...stored, ...missing];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
     }
-    return JSON.parse(data);
+    return stored;
   } catch (err) {
     return INITIAL_EVENTS;
   }

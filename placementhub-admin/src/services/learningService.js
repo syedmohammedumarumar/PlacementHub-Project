@@ -195,12 +195,15 @@ export const getRoadmaps = async () => {
     console.warn('Backend roadmaps API fallback:', error.message);
   }
   try {
-    const data = localStorage.getItem(STORAGE_KEYS.ROADMAPS);
-    if (!data) {
-      localStorage.setItem(STORAGE_KEYS.ROADMAPS, JSON.stringify(INITIAL_ROADMAPS));
-      return INITIAL_ROADMAPS;
+    const raw = localStorage.getItem(STORAGE_KEYS.ROADMAPS);
+    let stored = raw ? JSON.parse(raw) : [];
+    const existingIds = new Set(stored.map(r => String(r.id)));
+    const missing = INITIAL_ROADMAPS.filter(r => !existingIds.has(String(r.id)));
+    if (missing.length > 0) {
+      stored = [...stored, ...missing];
+      localStorage.setItem(STORAGE_KEYS.ROADMAPS, JSON.stringify(stored));
     }
-    return JSON.parse(data);
+    return stored;
   } catch (err) {
     return INITIAL_ROADMAPS;
   }
@@ -246,12 +249,15 @@ export const deleteRoadmap = async (id) => {
 // ── 2. Resources CRUD ────────────────────────────────────────
 export const getResources = () => {
   try {
-    const data = localStorage.getItem(STORAGE_KEYS.RESOURCES);
-    if (!data) {
-      localStorage.setItem(STORAGE_KEYS.RESOURCES, JSON.stringify(INITIAL_RESOURCES));
-      return INITIAL_RESOURCES;
+    const raw = localStorage.getItem(STORAGE_KEYS.RESOURCES);
+    let stored = raw ? JSON.parse(raw) : [];
+    const existingIds = new Set(stored.map(r => String(r.id)));
+    const missing = INITIAL_RESOURCES.filter(r => !existingIds.has(String(r.id)));
+    if (missing.length > 0) {
+      stored = [...stored, ...missing];
+      localStorage.setItem(STORAGE_KEYS.RESOURCES, JSON.stringify(stored));
     }
-    return JSON.parse(data);
+    return stored;
   } catch (err) {
     return INITIAL_RESOURCES;
   }
@@ -311,12 +317,15 @@ export const getMockTests = async () => {
     console.warn('Backend mock tests API fallback:', error.message);
   }
   try {
-    const data = localStorage.getItem(STORAGE_KEYS.MOCK_TESTS);
-    if (!data) {
-      localStorage.setItem(STORAGE_KEYS.MOCK_TESTS, JSON.stringify(INITIAL_MOCK_TESTS));
-      return INITIAL_MOCK_TESTS;
+    const raw = localStorage.getItem(STORAGE_KEYS.MOCK_TESTS);
+    let stored = raw ? JSON.parse(raw) : [];
+    const existingIds = new Set(stored.map(t => String(t.id)));
+    const missing = INITIAL_MOCK_TESTS.filter(t => !existingIds.has(String(t.id)));
+    if (missing.length > 0) {
+      stored = [...stored, ...missing];
+      localStorage.setItem(STORAGE_KEYS.MOCK_TESTS, JSON.stringify(stored));
     }
-    return JSON.parse(data);
+    return stored;
   } catch (err) {
     return INITIAL_MOCK_TESTS;
   }

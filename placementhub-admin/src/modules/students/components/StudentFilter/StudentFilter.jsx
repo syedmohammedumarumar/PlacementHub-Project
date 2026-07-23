@@ -72,28 +72,28 @@ export const StudentFilter = ({
           label="Department"
           options={departmentOptions}
           value={department}
-          onChange={(e) => setDepartment(e.target.value)}
+          onChange={(val) => setDepartment(val && val.target ? val.target.value : val)}
         />
 
         <Select
           label="Placement Status"
           options={statusOptions}
           value={status}
-          onChange={(e) => setStatus(e.target.value)}
+          onChange={(val) => setStatus(val && val.target ? val.target.value : val)}
         />
 
         <Select
           label="Graduation Batch"
           options={batchOptions}
           value={batch}
-          onChange={(e) => setBatch(e.target.value)}
+          onChange={(val) => setBatch(val && val.target ? val.target.value : val)}
         />
 
         <Select
           label="Minimum CGPA"
           options={cgpaOptions}
           value={minCgpa}
-          onChange={(e) => setMinCgpa(e.target.value)}
+          onChange={(val) => setMinCgpa(val && val.target ? val.target.value : val)}
         />
       </div>
 

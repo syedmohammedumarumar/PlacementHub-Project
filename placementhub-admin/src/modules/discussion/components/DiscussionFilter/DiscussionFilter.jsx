@@ -58,21 +58,21 @@ export const DiscussionFilter = ({
           label="Category / Topic"
           options={categoryOptions}
           value={category}
-          onChange={(e) => setCategory(e.target.value)}
+          onChange={(val) => setCategory(val && val.target ? val.target.value : val)}
         />
 
         <Select
           label="Moderation Status"
           options={statusOptions}
           value={status}
-          onChange={(e) => setStatus(e.target.value)}
+          onChange={(val) => setStatus(val && val.target ? val.target.value : val)}
         />
 
         <Select
           label="Pinned Status"
           options={pinnedOptions}
           value={pinnedFilter}
-          onChange={(e) => setPinnedFilter(e.target.value)}
+          onChange={(val) => setPinnedFilter(val && val.target ? val.target.value : val)}
         />
       </div>
 

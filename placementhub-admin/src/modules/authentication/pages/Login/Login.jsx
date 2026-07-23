@@ -1,6 +1,6 @@
 import React, { useState, useContext } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { Mail, Lock, Eye, EyeOff, LogIn, AlertCircle } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, LogIn, AlertCircle, Sparkles, CheckCircle2 } from 'lucide-react';
 import { AuthContext } from '../../../../context/AuthContext';
 import { useNotification } from '../../../../context/NotificationContext';
 import { Input, Button } from '../../../../components';
@@ -16,6 +16,12 @@ export const Login = () => {
   const { login, loading } = useContext(AuthContext);
   const { addNotification } = useNotification();
   const navigate = useNavigate();
+
+  const handleQuickFill = () => {
+    setEmail('admin@placementhub.com');
+    setPassword('admin123');
+    setErrorMsg('');
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -52,19 +58,7 @@ export const Login = () => {
       </div>
 
       {errorMsg && (
-        <div
-          style={{
-            padding: '0.75rem 1rem',
-            borderRadius: 'var(--radius-md)',
-            backgroundColor: 'var(--danger-bg)',
-            border: '1px solid var(--danger-border)',
-            color: 'var(--danger)',
-            fontSize: '0.8125rem',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.5rem'
-          }}
-        >
+        <div className="login-error-banner">
           <AlertCircle size={16} />
           <span>{errorMsg}</span>
         </div>
@@ -131,15 +125,25 @@ export const Login = () => {
           isLoading={loading}
           loadingText="Authenticating..."
           leftIcon={<LogIn size={18} />}
-          style={{ marginTop: '0.5rem' }}
+          className="admin-login-submit-btn"
         >
           Sign In to Admin Panel
         </Button>
       </form>
 
       <div className="login-demo-hint">
-        <strong style={{ fontWeight: 600 }}>Demo Quick Login:</strong>
-        <span>Email: <code>admin@placementhub.com</code> | Pass: <code>admin123</code></span>
+        <div className="demo-hint-top">
+          <div className="demo-hint-title">
+            <Sparkles size={14} /> Demo Credentials
+          </div>
+          <button type="button" onClick={handleQuickFill} className="quick-fill-btn">
+            Quick Fill
+          </button>
+        </div>
+        <div className="demo-hint-details">
+          <span>Email: <code>admin@placementhub.com</code></span>
+          <span>Pass: <code>admin123</code></span>
+        </div>
       </div>
     </div>
   );

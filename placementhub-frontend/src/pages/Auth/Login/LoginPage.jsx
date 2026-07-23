@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { Mail, Lock, Eye, EyeOff } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, Sparkles, LogIn } from 'lucide-react';
 import { useAuth } from '../../../hooks/useAuth';
 import { useNotification } from '../../../hooks/useNotification';
 import Input from '../../../components/Input/Input';
@@ -60,7 +60,6 @@ const LoginPage = () => {
     try {
       const success = await login(email, password);
       if (success) {
-        // Handle Remember Me storage
         if (rememberMe) {
           localStorage.setItem('rememberedEmail', email);
         } else {
@@ -79,15 +78,11 @@ const LoginPage = () => {
     }
   };
 
-  const handleTogglePassword = () => {
-    setShowPassword(!showPassword);
-  };
-
   const passwordToggleElement = (
     <button
       type="button"
       className="password-toggle-btn"
-      onClick={handleTogglePassword}
+      onClick={() => setShowPassword(!showPassword)}
       disabled={isSubmitting}
       aria-label={showPassword ? 'Hide password' : 'Show password'}
     >
@@ -97,87 +92,93 @@ const LoginPage = () => {
 
   return (
     <div className="login-page animate-fade-in">
-      <div className="login-header">
-        <h1 className="login-title">Welcome back</h1>
-        <p className="login-subtitle">Enter your details to sign in to your account</p>
-      </div>
-
-      <form onSubmit={handleSubmit} className="login-form">
-        <div className="login-form-group">
-          <Input
-            label="Email Address"
-            id="email"
-            type="email"
-            placeholder="name@college.edu"
-            value={email}
-            onChange={(e) => {
-              setEmail(e.target.value);
-              if (errors.email) setErrors({ ...errors, email: null });
-            }}
-            error={errors.email}
-            disabled={isSubmitting}
-            icon={<Mail size={18} />}
-            autoComplete="email"
-            required
-          />
+      <div className="login-card-box">
+        <div className="login-header">
+          <div className="login-badge">
+            <Sparkles size={13} /> Student Portal
+          </div>
+          <h1 className="login-title">Welcome back</h1>
+          <p className="login-subtitle">Enter your credentials to sign in to PlacementHub</p>
         </div>
 
-        <div className="login-form-group">
-          <Input
-            label="Password"
-            id="password"
-            type={showPassword ? 'text' : 'password'}
-            placeholder="••••••••"
-            value={password}
-            onChange={(e) => {
-              setPassword(e.target.value);
-              if (errors.password) setErrors({ ...errors, password: null });
-            }}
-            error={errors.password}
-            disabled={isSubmitting}
-            icon={<Lock size={18} />}
-            rightElement={passwordToggleElement}
-            autoComplete="current-password"
-            required
-          />
-        </div>
-
-        <div className="login-options flex justify-between align-center m-y-4">
-          <label className="remember-me flex align-center gap-1">
-            <input
-              type="checkbox"
-              id="rememberMe"
-              checked={rememberMe}
-              onChange={(e) => setRememberMe(e.target.checked)}
+        <form onSubmit={handleSubmit} className="login-form">
+          <div className="login-form-group">
+            <Input
+              label="Email Address"
+              id="email"
+              type="email"
+              placeholder="e.g. student@college.edu"
+              value={email}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (errors.email) setErrors({ ...errors, email: null });
+              }}
+              error={errors.email}
               disabled={isSubmitting}
-              className="remember-me-checkbox"
+              icon={<Mail size={18} />}
+              autoComplete="email"
+              required
             />
-            <span className="remember-me-text">Remember me</span>
-          </label>
+          </div>
 
-          <Link to="/forgot-password" className="forgot-password-link">
-            Forgot password?
-          </Link>
+          <div className="login-form-group">
+            <Input
+              label="Password"
+              id="password"
+              type={showPassword ? 'text' : 'password'}
+              placeholder="••••••••"
+              value={password}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                if (errors.password) setErrors({ ...errors, password: null });
+              }}
+              error={errors.password}
+              disabled={isSubmitting}
+              icon={<Lock size={18} />}
+              rightElement={passwordToggleElement}
+              autoComplete="current-password"
+              required
+            />
+          </div>
+
+          <div className="login-options">
+            <label className="remember-me">
+              <input
+                type="checkbox"
+                id="rememberMe"
+                checked={rememberMe}
+                onChange={(e) => setRememberMe(e.target.checked)}
+                disabled={isSubmitting}
+                className="remember-me-checkbox"
+              />
+              <span className="remember-me-text">Remember me</span>
+            </label>
+
+            <Link to="/forgot-password" className="forgot-password-link">
+              Forgot password?
+            </Link>
+          </div>
+
+          <Button
+            type="submit"
+            variant="primary"
+            className="w-full login-submit-btn"
+            isLoading={isSubmitting}
+            disabled={isSubmitting}
+            icon={<LogIn size={18} />}
+          >
+            Sign In to Dashboard
+          </Button>
+        </form>
+
+        <div className="login-footer">
+          <p className="register-prompt">
+            Don't have an account?{' '}
+            <Link to="/register" className="register-link">
+              Create an account
+            </Link>
+          </p>
         </div>
-
-        <Button
-          type="submit"
-          variant="primary"
-          className="w-full login-submit-btn"
-          isLoading={isSubmitting}
-          disabled={isSubmitting}
-        >
-          Sign In
-        </Button>
-      </form>
-
-      <div className="login-footer text-center m-y-4">
-        <p className="register-prompt">
-          Don't have an account?{' '}
-          <Link to="/register" className="register-link">
-            Create an account
-          </Link>
-        </p>
       </div>
     </div>
   );

@@ -135,12 +135,15 @@ export const getReadinessRules = async () => {
     console.warn('Backend readiness rules API fallback:', error.message);
   }
   try {
-    const data = localStorage.getItem(STORAGE_KEYS.RULES);
-    if (!data) {
-      localStorage.setItem(STORAGE_KEYS.RULES, JSON.stringify(INITIAL_READINESS_RULES));
-      return INITIAL_READINESS_RULES;
+    const raw = localStorage.getItem(STORAGE_KEYS.RULES);
+    let stored = raw ? JSON.parse(raw) : [];
+    const existingIds = new Set(stored.map(r => String(r.id)));
+    const missing = INITIAL_READINESS_RULES.filter(r => !existingIds.has(String(r.id)));
+    if (missing.length > 0) {
+      stored = [...stored, ...missing];
+      localStorage.setItem(STORAGE_KEYS.RULES, JSON.stringify(stored));
     }
-    return JSON.parse(data);
+    return stored;
   } catch (err) {
     return INITIAL_READINESS_RULES;
   }

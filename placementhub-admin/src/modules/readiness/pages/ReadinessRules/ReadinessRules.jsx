@@ -37,9 +37,17 @@ export const ReadinessRules = () => {
     loadData();
   }, [setActivePageTitle]);
 
-  const loadData = () => {
-    setRules(getReadinessRules());
-    setStudentReadiness(getStudentReadinessList());
+  const loadData = async () => {
+    try {
+      const [rRules, sReadiness] = await Promise.all([
+        getReadinessRules(),
+        getStudentReadinessList()
+      ]);
+      setRules(rRules || {});
+      setStudentReadiness(Array.isArray(sReadiness) ? sReadiness : []);
+    } catch (error) {
+      console.error('Error loading readiness data:', error);
+    }
   };
 
   // Filtered Student Tracker

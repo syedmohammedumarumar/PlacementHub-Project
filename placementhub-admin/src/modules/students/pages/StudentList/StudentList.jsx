@@ -5,7 +5,7 @@ import {
 } from 'lucide-react';
 import { AdminContext } from '../../../../context/AdminContext';
 import { useNotification } from '../../../../context/NotificationContext';
-import { Button, Table, Pagination, Modal } from '../../../../components';
+import { Button, Pagination, Modal } from '../../../../components';
 import { StudentFilter } from '../../components/StudentFilter/StudentFilter';
 import { StudentFormModal } from '../../components/StudentFormModal';
 import { StudentDetailsModal } from '../../components/StudentDetailsModal';
@@ -54,15 +54,22 @@ export const StudentList = () => {
     fetchStudents();
   }, [setActivePageTitle]);
 
-  const fetchStudents = () => {
+  const fetchStudents = async () => {
     setLoading(true);
-    const data = getStudents();
-    setStudents(data);
-    setLoading(false);
+    try {
+      const data = await getStudents();
+      setStudents(Array.isArray(data) ? data : []);
+    } catch (error) {
+      console.error('Error fetching students:', error);
+      setStudents([]);
+    } finally {
+      setLoading(false);
+    }
   };
 
   // Filter logic
   const filteredStudents = useMemo(() => {
+    if (!Array.isArray(students)) return [];
     return students.filter((item) => {
       // Search term
       if (searchTerm.trim()) {
@@ -98,6 +105,7 @@ export const StudentList = () => {
 
   // Stats calculation
   const stats = useMemo(() => {
+    if (!Array.isArray(students)) return { total: 0, placed: 0, inProcess: 0, unplaced: 0, placementRate: 0 };
     const total = students.length;
     const placed = students.filter((s) => s.status === 'Placed').length;
     const inProcess = students.filter((s) => s.status === 'In Process').length;
@@ -136,28 +144,28 @@ export const StudentList = () => {
     setIsDeleteOpen(true);
   };
 
-  const handleSaveStudent = (formData) => {
+  const handleSaveStudent = async (formData) => {
     if (selectedStudent) {
-      updateStudent(selectedStudent.id, formData);
+      await updateStudent(selectedStudent.id, formData);
       addNotification(`Updated student details for ${formData.name}`, 'success');
     } else {
-      addStudent(formData);
+      await addStudent(formData);
       addNotification(`Registered new student ${formData.name}`, 'success');
     }
     fetchStudents();
   };
 
-  const handleConfirmDelete = () => {
+  const handleConfirmDelete = async () => {
     if (!studentToDelete) return;
-    deleteStudent(studentToDelete.id);
+    await deleteStudent(studentToDelete.id);
     addNotification(`Deleted student record for ${studentToDelete.name}`, 'info');
     setIsDeleteOpen(false);
     setStudentToDelete(null);
     fetchStudents();
   };
 
-  const handleBulkUploadSuccess = (importedList) => {
-    const count = bulkImportStudents(importedList);
+  const handleBulkUploadSuccess = async (importedList) => {
+    const count = await bulkImportStudents(importedList);
     addNotification(`Bulk imported ${count} new student records!`, 'success');
     fetchStudents();
   };
@@ -397,28 +405,51 @@ export const StudentList = () => {
 
       {/* Table & Pagination */}
       <div className="student-table-card">
-        <Table
-          columns={columns}
-          data={paginatedStudents}
-          isLoading={loading}
-          keyField="id"
-          emptyText="No student records match the selected filter criteria."
-        />
-
-        {filteredStudents.length > pageSize && (
-          <div style={{ padding: '1rem 1.5rem', borderTop: '1px solid var(--border-color)' }}>
-            <Pagination
-              currentPage={currentPage}
-              totalCount={filteredStudents.length}
-              pageSize={pageSize}
-              onPageChange={(page) => setCurrentPage(page)}
-              onPageSizeChange={(sz) => {
-                setPageSize(sz);
-                setCurrentPage(1);
-              }}
-            />
+        {loading ? (
+          <div style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-muted)' }}>Loading student records...</div>
+        ) : paginatedStudents.length === 0 ? (
+          <div style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-muted)' }}>No student records match the selected filter criteria.</div>
+        ) : (
+          <div style={{ overflowX: 'auto' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+              <thead>
+                <tr style={{ borderBottom: '1px solid var(--border-color)', backgroundColor: 'var(--bg-secondary)' }}>
+                  {columns.map(col => (
+                    <th key={col.key} style={{ padding: '0.75rem 1rem', textAlign: 'left', fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em', whiteSpace: 'nowrap' }}>
+                      {col.title}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {paginatedStudents.map((row, idx) => (
+                  <tr key={row.id || idx} style={{ borderBottom: '1px solid var(--border-color)', transition: 'background 0.15s' }}
+                    onMouseEnter={e => e.currentTarget.style.backgroundColor = 'var(--bg-secondary)'}
+                    onMouseLeave={e => e.currentTarget.style.backgroundColor = ''}>
+                    {columns.map(col => (
+                      <td key={col.key} style={{ padding: '0.875rem 1rem', fontSize: '0.875rem', color: 'var(--text-primary)', verticalAlign: 'middle' }}>
+                        {col.render ? col.render(row) : row[col.key]}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         )}
+
+        <div style={{ padding: '0.75rem 1.5rem', borderTop: '1px solid var(--border-color)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
+          <span style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>
+            Showing <strong>{paginatedStudents.length > 0 ? (currentPage - 1) * pageSize + 1 : 0}</strong> to <strong>{Math.min(currentPage * pageSize, filteredStudents.length)}</strong> of <strong>{filteredStudents.length}</strong> entries
+          </span>
+          <Pagination
+            currentPage={currentPage}
+            totalCount={filteredStudents.length}
+            pageSize={pageSize}
+            onPageChange={(page) => setCurrentPage(page)}
+            onPageSizeChange={(sz) => { setPageSize(sz); setCurrentPage(1); }}
+          />
+        </div>
       </div>
 
       {/* Add / Edit Student Modal */}

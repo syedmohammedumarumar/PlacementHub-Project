@@ -60,21 +60,21 @@ export const ExperienceFilter = ({
           label="Target Company"
           options={companyOptions}
           value={company}
-          onChange={(e) => setCompany(e.target.value)}
+          onChange={(val) => setCompany(val && val.target ? val.target.value : val)}
         />
 
         <Select
           label="Moderation Status"
           options={statusOptions}
           value={status}
-          onChange={(e) => setStatus(e.target.value)}
+          onChange={(val) => setStatus(val && val.target ? val.target.value : val)}
         />
 
         <Select
           label="Interview Difficulty"
           options={difficultyOptions}
           value={difficulty}
-          onChange={(e) => setDifficulty(e.target.value)}
+          onChange={(val) => setDifficulty(val && val.target ? val.target.value : val)}
         />
       </div>
 

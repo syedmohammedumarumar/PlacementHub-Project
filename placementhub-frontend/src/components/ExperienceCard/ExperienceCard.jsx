@@ -2,17 +2,17 @@ import React from 'react';
 import { Calendar, ChevronRight } from 'lucide-react';
 import './ExperienceCard.css';
 
-const ExperienceCard = ({ experience, onViewDetails }) => {
+const ExperienceCard = ({ experience = {}, onViewDetails }) => {
   const {
-    studentName,
-    avatar,
-    companyName,
-    role,
-    verdict,
-    difficulty,
-    date,
-    cgpa,
-    experience: experienceText
+    studentName = 'Student',
+    avatar = '👨‍💻',
+    companyName = 'Company',
+    role = 'Software Development Engineer',
+    verdict = 'Selected',
+    difficulty = 'Medium',
+    date = '2026-07-15',
+    cgpa = '8.5',
+    experience: experienceText = ''
   } = experience;
 
   const getVerdictClass = (v) => {
@@ -67,7 +67,7 @@ const ExperienceCard = ({ experience, onViewDetails }) => {
         </div>
 
         <p className="experience-snippet">
-          {experienceText.slice(0, 150)}...
+          {(experienceText || '').slice(0, 150)}{experienceText && experienceText.length > 150 ? '...' : ''}
         </p>
       </div>
 

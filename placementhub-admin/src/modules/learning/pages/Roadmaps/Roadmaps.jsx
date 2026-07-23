@@ -46,10 +46,19 @@ export const Roadmaps = () => {
     loadAllData();
   }, [setActivePageTitle]);
 
-  const loadAllData = () => {
-    setRoadmaps(getRoadmaps());
-    setResources(getResources());
-    setMockTests(getMockTests());
+  const loadAllData = async () => {
+    try {
+      const [rData, resData, mData] = await Promise.all([
+        getRoadmaps(),
+        getResources(),
+        getMockTests()
+      ]);
+      setRoadmaps(Array.isArray(rData) ? rData : []);
+      setResources(Array.isArray(resData) ? resData : []);
+      setMockTests(Array.isArray(mData) ? mData : []);
+    } catch (error) {
+      console.error('Error loading LMS data:', error);
+    }
   };
 
   // Filtered lists

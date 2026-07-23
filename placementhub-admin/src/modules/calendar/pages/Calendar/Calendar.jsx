@@ -40,8 +40,14 @@ export const Calendar = () => {
     fetchEvents();
   }, [setActivePageTitle]);
 
-  const fetchEvents = () => {
-    setEvents(getEvents());
+  const fetchEvents = async () => {
+    try {
+      const data = await getEvents();
+      setEvents(Array.isArray(data) ? data : []);
+    } catch (error) {
+      console.error('Error fetching events:', error);
+      setEvents([]);
+    }
   };
 
   // Calendar Math Helpers

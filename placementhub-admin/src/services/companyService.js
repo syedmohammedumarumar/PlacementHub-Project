@@ -210,12 +210,17 @@ export const getCompanies = async (filters = {}) => {
     console.warn('Backend companies API fallback:', error.message);
   }
   try {
-    const data = localStorage.getItem(STORAGE_KEY);
-    if (!data) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_COMPANIES));
-      return INITIAL_COMPANIES;
+    const raw = localStorage.getItem(STORAGE_KEY);
+    let stored = raw ? JSON.parse(raw) : [];
+
+    // Always merge missing INITIAL_COMPANIES so the full dataset is present
+    const existingIds = new Set(stored.map(c => String(c.id)));
+    const missing = INITIAL_COMPANIES.filter(c => !existingIds.has(String(c.id)));
+    if (missing.length > 0) {
+      stored = [...stored, ...missing];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
     }
-    return JSON.parse(data);
+    return stored;
   } catch (err) {
     console.error('Failed to load companies', err);
     return INITIAL_COMPANIES;

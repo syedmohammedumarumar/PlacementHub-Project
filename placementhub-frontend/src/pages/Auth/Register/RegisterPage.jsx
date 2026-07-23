@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { User, Mail, Lock, Eye, EyeOff } from 'lucide-react';
+import { User, Mail, Lock, Eye, EyeOff, UserPlus, CheckCircle2, Circle } from 'lucide-react';
 import { useAuth } from '../../../hooks/useAuth';
 import { useNotification } from '../../../hooks/useNotification';
 import Input from '../../../components/Input/Input';
@@ -128,129 +128,142 @@ const RegisterPage = () => {
 
   return (
     <div className="register-page animate-fade-in">
-      <div className="register-header">
-        <h1 className="register-title">Create your account</h1>
-        <p className="register-subtitle">Sign up to start tracking and acing your placements</p>
-      </div>
-
-      <form onSubmit={handleSubmit} className="register-form">
-        <div className="register-form-group">
-          <Input
-            label="Full Name"
-            id="name"
-            type="text"
-            placeholder="John Doe"
-            value={name}
-            onChange={(e) => {
-              setName(e.target.value);
-              if (errors.name) setErrors({ ...errors, name: null });
-            }}
-            error={errors.name}
-            disabled={isSubmitting}
-            icon={<User size={18} />}
-            autoComplete="name"
-            required
-          />
+      <div className="register-card-box">
+        <div className="register-header">
+          <div className="register-badge">
+            <UserPlus size={13} /> New Student Registration
+          </div>
+          <h1 className="register-title">Create your account</h1>
+          <p className="register-subtitle">Join PlacementHub to track and ace your campus placements</p>
         </div>
 
-        <div className="register-form-group">
-          <Input
-            label="Email Address"
-            id="email"
-            type="email"
-            placeholder="name@college.edu"
-            value={email}
-            onChange={(e) => {
-              setEmail(e.target.value);
-              if (errors.email) setErrors({ ...errors, email: null });
-            }}
-            error={errors.email}
-            disabled={isSubmitting}
-            icon={<Mail size={18} />}
-            autoComplete="email"
-            required
-          />
-        </div>
+        <form onSubmit={handleSubmit} className="register-form">
+          <div className="register-form-group">
+            <Input
+              label="Full Name"
+              id="name"
+              type="text"
+              placeholder="e.g. Jane Student"
+              value={name}
+              onChange={(e) => {
+                setName(e.target.value);
+                if (errors.name) setErrors({ ...errors, name: null });
+              }}
+              error={errors.name}
+              disabled={isSubmitting}
+              icon={<User size={18} />}
+              autoComplete="name"
+              required
+            />
+          </div>
 
-        <div className="register-form-group">
-          <Input
-            label="Password"
-            id="password"
-            type={showPassword ? 'text' : 'password'}
-            placeholder="••••••••"
-            value={password}
-            onChange={(e) => {
-              setPassword(e.target.value);
-              if (errors.password) setErrors({ ...errors, password: null });
-            }}
-            error={errors.password}
-            disabled={isSubmitting}
-            icon={<Lock size={18} />}
-            rightElement={passwordToggleElement}
-            autoComplete="new-password"
-            required
-          />
+          <div className="register-form-group">
+            <Input
+              label="Email Address"
+              id="email"
+              type="email"
+              placeholder="name@college.edu"
+              value={email}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (errors.email) setErrors({ ...errors, email: null });
+              }}
+              error={errors.email}
+              disabled={isSubmitting}
+              icon={<Mail size={18} />}
+              autoComplete="email"
+              required
+            />
+          </div>
 
-          {password && (
-            <div className="password-strength-container m-y-4">
-              <div className="password-strength-header flex justify-between align-center">
-                <span className="strength-label-text">Password Strength:</span>
-                <span className={`strength-badge ${strengthInfo.colorClass}`}>{strengthInfo.label}</span>
+          <div className="register-form-group">
+            <Input
+              label="Password"
+              id="password"
+              type={showPassword ? 'text' : 'password'}
+              placeholder="••••••••"
+              value={password}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                if (errors.password) setErrors({ ...errors, password: null });
+              }}
+              error={errors.password}
+              disabled={isSubmitting}
+              icon={<Lock size={18} />}
+              rightElement={passwordToggleElement}
+              autoComplete="new-password"
+              required
+            />
+
+            {password && (
+              <div className="password-strength-container">
+                <div className="password-strength-header">
+                  <span className="strength-label-text">Password Strength:</span>
+                  <span className={`strength-badge ${strengthInfo.colorClass}`}>{strengthInfo.label}</span>
+                </div>
+                <div className="password-strength-bar-wrapper">
+                  <div 
+                    className={`password-strength-bar ${strengthInfo.colorClass}`}
+                    style={{ width: `${(strengthInfo.score / 4) * 100}%` }}
+                  ></div>
+                </div>
+                <ul className="password-strength-hints">
+                  <li className={password.length >= 8 ? 'hint-valid' : ''}>
+                    {password.length >= 8 ? <CheckCircle2 size={12} /> : <Circle size={12} />} 8+ characters
+                  </li>
+                  <li className={/[a-z]/.test(password) && /[A-Z]/.test(password) ? 'hint-valid' : ''}>
+                    {/[a-z]/.test(password) && /[A-Z]/.test(password) ? <CheckCircle2 size={12} /> : <Circle size={12} />} Mixed case
+                  </li>
+                  <li className={/\d/.test(password) ? 'hint-valid' : ''}>
+                    {/\d/.test(password) ? <CheckCircle2 size={12} /> : <Circle size={12} />} At least 1 number
+                  </li>
+                  <li className={/[@$!%*?&]/.test(password) ? 'hint-valid' : ''}>
+                    {/[@$!%*?&]/.test(password) ? <CheckCircle2 size={12} /> : <Circle size={12} />} 1 special char
+                  </li>
+                </ul>
               </div>
-              <div className="password-strength-bar-wrapper">
-                <div 
-                  className={`password-strength-bar ${strengthInfo.colorClass}`}
-                  style={{ width: `${(strengthInfo.score / 4) * 100}%` }}
-                ></div>
-              </div>
-              <ul className="password-strength-hints">
-                <li className={password.length >= 8 ? 'hint-valid' : ''}>At least 8 characters</li>
-                <li className={/[a-z]/.test(password) && /[A-Z]/.test(password) ? 'hint-valid' : ''}>Uppercase & lowercase letters</li>
-                <li className={/\d/.test(password) ? 'hint-valid' : ''}>At least one number</li>
-                <li className={/[@$!%*?&]/.test(password) ? 'hint-valid' : ''}>At least one special character (@$!%*?&)</li>
-              </ul>
-            </div>
-          )}
-        </div>
+            )}
+          </div>
 
-        <div className="register-form-group">
-          <Input
-            label="Confirm Password"
-            id="confirmPassword"
-            type={showConfirmPassword ? 'text' : 'password'}
-            placeholder="••••••••"
-            value={confirmPassword}
-            onChange={(e) => {
-              setConfirmPassword(e.target.value);
-              if (errors.confirmPassword) setErrors({ ...errors, confirmPassword: null });
-            }}
-            error={errors.confirmPassword}
+          <div className="register-form-group">
+            <Input
+              label="Confirm Password"
+              id="confirmPassword"
+              type={showConfirmPassword ? 'text' : 'password'}
+              placeholder="••••••••"
+              value={confirmPassword}
+              onChange={(e) => {
+                setConfirmPassword(e.target.value);
+                if (errors.confirmPassword) setErrors({ ...errors, confirmPassword: null });
+              }}
+              error={errors.confirmPassword}
+              disabled={isSubmitting}
+              icon={<Lock size={18} />}
+              rightElement={confirmPasswordToggleElement}
+              autoComplete="new-password"
+              required
+            />
+          </div>
+
+          <Button
+            type="submit"
+            variant="primary"
+            className="w-full register-submit-btn"
+            isLoading={isSubmitting}
             disabled={isSubmitting}
-            icon={<Lock size={18} />}
-            rightElement={confirmPasswordToggleElement}
-            autoComplete="new-password"
-            required
-          />
+          >
+            Create Account & Get Started
+          </Button>
+        </form>
+
+        <div className="register-footer">
+          <p className="login-prompt">
+            Already have an account?{' '}
+            <Link to="/login" className="login-link">
+              Sign in
+            </Link>
+          </p>
         </div>
-
-        <Button
-          type="submit"
-          variant="primary"
-          className="w-full register-submit-btn"
-          isLoading={isSubmitting}
-          disabled={isSubmitting}
-        >
-          Sign Up
-        </Button>
-      </form>
-
-      <div className="register-footer text-center m-y-4">
-        <p className="login-prompt">
-          Already have an account?{' '}
-          <Link to="/login" className="login-link">
-            Sign in
-          </Link>
-        </p>
       </div>
     </div>
   );
