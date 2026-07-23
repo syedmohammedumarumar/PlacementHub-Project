@@ -6,10 +6,9 @@ const ReadinessScore = ({ score, checklist }) => {
   const displayScore = (score !== undefined && score !== null && !isNaN(score)) ? Number(score) : 78;
 
   // SVG circular properties
-  const radius = 50;
-  const strokeWidth = 8;
-  const normalizedRadius = radius - strokeWidth * 2;
-  const circumference = normalizedRadius * 2 * Math.PI;
+  const strokeWidth = 7;
+  const radius = 42;
+  const circumference = radius * 2 * Math.PI;
   const strokeDashoffset = circumference - (displayScore / 100) * circumference;
 
   const defaultChecklist = [
@@ -31,27 +30,27 @@ const ReadinessScore = ({ score, checklist }) => {
 
       <div className="score-meter-section">
         <div className="svg-container">
-          <svg height={radius * 2} width={radius * 2} viewBox={`0 0 ${radius * 2} ${radius * 2}`}>
+          <svg height="100" width="100" viewBox="0 0 100 100">
             <circle
               className="gauge-bg"
               stroke="#e2e8f0"
               fill="transparent"
               strokeWidth={strokeWidth}
-              r={normalizedRadius}
-              cx={radius}
-              cy={radius}
+              r={radius}
+              cx="50"
+              cy="50"
             />
             <circle
               className="gauge-progress"
               stroke="var(--primary, #4f46e5)"
               fill="transparent"
               strokeWidth={strokeWidth}
-              strokeDasharray={circumference + ' ' + circumference}
+              strokeDasharray={`${circumference} ${circumference}`}
               style={{ strokeDashoffset }}
               strokeLinecap="round"
-              r={normalizedRadius}
-              cx={radius}
-              cy={radius}
+              r={radius}
+              cx="50"
+              cy="50"
             />
           </svg>
           <div className="score-text-wrapper">
