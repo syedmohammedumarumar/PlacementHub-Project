@@ -371,14 +371,68 @@ export const Roadmaps = () => {
       {/* Tab 2: Study Resources */}
       {activeTab === 'resources' && (
         <div className="company-table-card">
-          <Table columns={resourceColumns} data={filteredResources} keyField="id" emptyText="No study resources uploaded yet." />
+          {filteredResources.length === 0 ? (
+            <div style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-muted)' }}>No study resources uploaded yet.</div>
+          ) : (
+            <div style={{ overflowX: 'auto' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                <thead>
+                  <tr style={{ borderBottom: '1px solid var(--border-color)', backgroundColor: 'var(--bg-secondary)' }}>
+                    {resourceColumns.map(col => (
+                      <th key={col.key} style={{ padding: '0.75rem 1rem', textAlign: 'left', fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)' }}>
+                        {col.title}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredResources.map((row, idx) => (
+                    <tr key={row.id || idx} style={{ borderBottom: '1px solid var(--border-color)' }}>
+                      {resourceColumns.map(col => (
+                        <td key={col.key} style={{ padding: '0.875rem 1rem', fontSize: '0.875rem', color: 'var(--text-primary)', verticalAlign: 'middle' }}>
+                          {col.render ? col.render(row) : row[col.key]}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       )}
 
       {/* Tab 3: Mock Tests */}
       {activeTab === 'tests' && (
         <div className="company-table-card">
-          <Table columns={testColumns} data={filteredTests} keyField="id" emptyText="No mock tests configured yet." />
+          {filteredTests.length === 0 ? (
+            <div style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-muted)' }}>No mock tests configured yet.</div>
+          ) : (
+            <div style={{ overflowX: 'auto' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                <thead>
+                  <tr style={{ borderBottom: '1px solid var(--border-color)', backgroundColor: 'var(--bg-secondary)' }}>
+                    {testColumns.map(col => (
+                      <th key={col.key} style={{ padding: '0.75rem 1rem', textAlign: 'left', fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)' }}>
+                        {col.title}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredTests.map((row, idx) => (
+                    <tr key={row.id || idx} style={{ borderBottom: '1px solid var(--border-color)' }}>
+                      {testColumns.map(col => (
+                        <td key={col.key} style={{ padding: '0.875rem 1rem', fontSize: '0.875rem', color: 'var(--text-primary)', verticalAlign: 'middle' }}>
+                          {col.render ? col.render(row) : row[col.key]}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       )}
 

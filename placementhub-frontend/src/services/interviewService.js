@@ -117,16 +117,16 @@ const MOCK_EXPERIENCES = [
   }
 ];
 
-const STORAGE_KEY = 'placementhub_student_experiences';
+const STORAGE_KEY = 'placementhub_shared_experiences';
 
 const getStoredExperiences = () => {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     let stored = raw ? JSON.parse(raw) : [];
     const existingIds = new Set(stored.map((e) => String(e.id)));
-    const missing = MOCK_EXPERIENCES.filter((e) => !existingIds.has(String(e.id)));
+    const missing = MOCK_EXPERIENCES.map((m) => ({ ...m, status: 'Approved' })).filter((e) => !existingIds.has(String(e.id)));
     if (missing.length > 0) {
-      stored = [...missing, ...stored];
+      stored = [...stored, ...missing];
       localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
     }
     return stored;
@@ -147,19 +147,28 @@ export const interviewService = {
           role: e.role,
           verdict: e.overallResult || 'Selected',
           difficulty: e.difficulty || 'Medium',
+          status: e.status || 'Approved',
           experience: e.summary,
           offerDetails: e.packageOffered ? `${e.packageOffered} LPA` : 'Offer Details Available',
           rounds: e.roundDetailsJson ? JSON.parse(e.roundDetailsJson) : []
         }));
         if (apiExperiences.length > 0) {
-          return apiExperiences;
+          return apiExperiences.filter(e => e.status === 'Approved' || e.isMySubmission || (e.studentName && e.studentName.includes('You')));
         }
       }
     } catch (error) {
       console.warn('Backend interview experiences API fallback:', error.message);
     }
 
-    let filtered = getStoredExperiences();
+    let allList = getStoredExperiences();
+
+    // Filter to ONLY show Approved posts to all students, OR Pending posts if created by this student ("You")
+    let filtered = allList.filter(
+      (e) =>
+        e.status === 'Approved' ||
+        e.isMySubmission ||
+        (e.studentName && e.studentName.includes('You'))
+    );
 
     if (filters.search) {
       const q = filters.search.toLowerCase();
@@ -199,6 +208,7 @@ export const interviewService = {
           role: e.role,
           verdict: e.overallResult || 'Selected',
           difficulty: e.difficulty || 'Medium',
+          status: e.status || 'Approved',
           experience: e.summary,
           offerDetails: e.packageOffered ? `${e.packageOffered} LPA` : 'Offer Details Available',
           rounds: e.roundDetailsJson ? JSON.parse(e.roundDetailsJson) : []
@@ -214,6 +224,28 @@ export const interviewService = {
   },
 
   createExperience: async (data) => {
+    const newExp = {
+      id: Date.now(),
+      studentName: data.studentName || 'You (Student)',
+      avatar: '🎓',
+      companyName: data.companyName,
+      company: data.companyName,
+      role: data.role,
+      verdict: data.verdict || 'Selected',
+      difficulty: data.difficulty || 'Medium',
+      cgpa: data.cgpa || '8.5',
+      status: 'Pending Review',
+      isMySubmission: true,
+      submittedDate: new Date().toISOString().split('T')[0],
+      date: new Date().toISOString().split('T')[0],
+      experience: data.experience,
+      studentTips: data.studentTips ? [data.studentTips] : ['Stay confident and practice core DSA.'],
+      rounds: data.rounds || [
+        { roundNumber: 1, title: 'Online Assessment', summary: 'Coding Assessment' },
+        { roundNumber: 2, title: 'Technical Interview', summary: 'Core Computer Science & DSA' }
+      ]
+    };
+
     try {
       const response = await api.post('/interview-experiences', data);
       if (response.data && response.data.data) return response.data.data;
@@ -222,24 +254,6 @@ export const interviewService = {
     }
 
     const currentList = getStoredExperiences();
-    const newExp = {
-      id: Date.now(),
-      studentName: data.studentName || 'You (Student)',
-      avatar: '🎓',
-      companyName: data.companyName,
-      role: data.role,
-      verdict: data.verdict || 'Selected',
-      difficulty: data.difficulty || 'Medium',
-      cgpa: data.cgpa || '8.2',
-      date: new Date().toISOString().split('T')[0],
-      experience: data.experience,
-      studentTips: data.studentTips ? [data.studentTips] : ['Stay confident and review CS core concepts.'],
-      rounds: data.rounds || [
-        { roundNumber: 1, title: 'Online Assessment', summary: 'Coding assessment' },
-        { roundNumber: 2, title: 'Technical Interview', summary: 'Core computer science & DSA' }
-      ]
-    };
-
     const updated = [newExp, ...currentList];
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));

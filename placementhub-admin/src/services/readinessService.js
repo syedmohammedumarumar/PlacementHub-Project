@@ -199,12 +199,15 @@ export const deleteReadinessRule = async (id) => {
 
 export const getStudentReadinessList = () => {
   try {
-    const data = localStorage.getItem(STORAGE_KEYS.STUDENTS);
-    if (!data) {
-      localStorage.setItem(STORAGE_KEYS.STUDENTS, JSON.stringify(INITIAL_STUDENT_READINESS));
-      return INITIAL_STUDENT_READINESS;
+    const raw = localStorage.getItem(STORAGE_KEYS.STUDENTS);
+    let stored = raw ? JSON.parse(raw) : [];
+    const existingIds = new Set(stored.map((s) => String(s.id)));
+    const missing = INITIAL_STUDENT_READINESS.filter((s) => !existingIds.has(String(s.id)));
+    if (missing.length > 0) {
+      stored = [...stored, ...missing];
+      localStorage.setItem(STORAGE_KEYS.STUDENTS, JSON.stringify(stored));
     }
-    return JSON.parse(data);
+    return stored;
   } catch (err) {
     return INITIAL_STUDENT_READINESS;
   }

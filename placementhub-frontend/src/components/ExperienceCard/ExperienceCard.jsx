@@ -51,9 +51,15 @@ const ExperienceCard = ({ experience = {}, onViewDetails }) => {
           </div>
         </div>
         <div className="verdict-difficulty-tags">
-          <span className={`badge verdict-badge ${getVerdictClass(verdict)}`}>
-            {verdict}
-          </span>
+          {(experience.status === 'Pending' || experience.status === 'Pending Review') ? (
+            <span className="badge verdict-badge verdict-pending" style={{ backgroundColor: 'rgba(245, 158, 11, 0.2)', color: '#f59e0b', border: '1px solid rgba(245, 158, 11, 0.4)' }}>
+              ⏳ Pending Approval
+            </span>
+          ) : (
+            <span className={`badge verdict-badge ${getVerdictClass(verdict)}`}>
+              {verdict}
+            </span>
+          )}
           <span className={`badge difficulty-badge ${getDifficultyClass(difficulty)}`}>
             {difficulty}
           </span>

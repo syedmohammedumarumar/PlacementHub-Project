@@ -259,8 +259,29 @@ export const GeneralSettings = () => {
             </Button>
           </div>
 
-          <div className="company-table-card">
-            <Table columns={adminColumns} data={adminUsers} keyField="id" />
+          <div className="company-table-card" style={{ overflowX: 'auto' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+              <thead>
+                <tr style={{ borderBottom: '1px solid var(--border-color)', backgroundColor: 'var(--bg-secondary)' }}>
+                  {adminColumns.map(col => (
+                    <th key={col.key} style={{ padding: '0.75rem 1rem', textAlign: 'left', fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)' }}>
+                      {col.title}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {adminUsers.map((row, idx) => (
+                  <tr key={row.id || idx} style={{ borderBottom: '1px solid var(--border-color)' }}>
+                    {adminColumns.map(col => (
+                      <td key={col.key} style={{ padding: '0.875rem 1rem', fontSize: '0.875rem', color: 'var(--text-primary)', verticalAlign: 'middle' }}>
+                        {col.render ? col.render(row) : row[col.key]}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
       )}

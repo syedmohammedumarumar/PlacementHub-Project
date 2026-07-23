@@ -43,7 +43,7 @@ export const ReadinessRules = () => {
         getReadinessRules(),
         getStudentReadinessList()
       ]);
-      setRules(rRules || {});
+      setRules(Array.isArray(rRules) ? rRules : []);
       setStudentReadiness(Array.isArray(sReadiness) ? sReadiness : []);
     } catch (error) {
       console.error('Error loading readiness data:', error);
@@ -213,7 +213,7 @@ export const ReadinessRules = () => {
       {/* Tab 1: Student Readiness Tracker */}
       {activeTab === 'tracker' && (
         <div className="exp-table-card">
-          <div style={{ padding: '1rem' }}>
+          <div style={{ padding: '1rem', borderBottom: '1px solid var(--border-color)' }}>
             <Input
               placeholder="Search student by name, USN, or department..."
               leftIcon={<Search size={16} />}
@@ -223,7 +223,36 @@ export const ReadinessRules = () => {
               onClear={() => setSearchTerm('')}
             />
           </div>
-          <Table columns={trackerColumns} data={filteredStudents} keyField="id" emptyText="No student readiness records found." />
+          {filteredStudents.length === 0 ? (
+            <div style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-muted)' }}>No student readiness records found.</div>
+          ) : (
+            <div style={{ overflowX: 'auto' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                <thead>
+                  <tr style={{ borderBottom: '1px solid var(--border-color)', backgroundColor: 'var(--bg-secondary)' }}>
+                    {trackerColumns.map(col => (
+                      <th key={col.key} style={{ padding: '0.75rem 1rem', textAlign: 'left', fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em', whiteSpace: 'nowrap' }}>
+                        {col.title}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredStudents.map((row, idx) => (
+                    <tr key={row.id || idx} style={{ borderBottom: '1px solid var(--border-color)', transition: 'background 0.15s' }}
+                      onMouseEnter={e => e.currentTarget.style.backgroundColor = 'var(--bg-secondary)'}
+                      onMouseLeave={e => e.currentTarget.style.backgroundColor = ''}>
+                      {trackerColumns.map(col => (
+                        <td key={col.key} style={{ padding: '0.875rem 1rem', fontSize: '0.875rem', color: 'var(--text-primary)', verticalAlign: 'middle' }}>
+                          {col.render ? col.render(row) : row[col.key]}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       )}
 

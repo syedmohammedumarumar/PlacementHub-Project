@@ -228,7 +228,7 @@ export const ExperienceList = () => {
       render: (row) => {
         const cls =
           row.status === 'Approved' ? 'badge-active' :
-          row.status === 'Pending Review' ? 'badge-upcoming' : 'badge-closing';
+          (row.status === 'Pending' || row.status === 'Pending Review') ? 'badge-upcoming' : 'badge-closing';
         return <span className={`drive-badge ${cls}`}>{row.status}</span>;
       }
     },
@@ -246,6 +246,27 @@ export const ExperienceList = () => {
       title: 'Actions',
       render: (row) => (
         <div className="action-btn-group">
+          {row.status !== 'Approved' && (
+            <button
+              type="button"
+              className="action-btn-icon"
+              style={{ color: 'var(--success)', borderColor: 'rgba(16, 185, 129, 0.3)' }}
+              title="Approve Experience"
+              onClick={() => handleModerationChange(row.id, 'Approved')}
+            >
+              <CheckCircle2 size={15} />
+            </button>
+          )}
+          {row.status !== 'Rejected' && (
+            <button
+              type="button"
+              className="action-btn-icon danger"
+              title="Reject Experience"
+              onClick={() => handleModerationChange(row.id, 'Rejected')}
+            >
+              <AlertTriangle size={15} />
+            </button>
+          )}
           <button type="button" className="action-btn-icon" title="View Details" onClick={() => handleOpenDetails(row)}>
             <Eye size={15} />
           </button>

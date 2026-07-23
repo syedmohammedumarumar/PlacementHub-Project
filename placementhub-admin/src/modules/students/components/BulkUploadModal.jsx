@@ -153,8 +153,29 @@ export const BulkUploadModal = ({ isOpen, onClose, onUploadSuccess }) => {
               </span>
             </div>
 
-            <div className="bulk-preview-table-wrapper">
-              <Table columns={tableColumns} data={parsedData} keyField="usn" />
+            <div className="bulk-preview-table-wrapper" style={{ overflowX: 'auto' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                <thead>
+                  <tr style={{ borderBottom: '1px solid var(--border-color)', backgroundColor: 'var(--bg-secondary)' }}>
+                    {tableColumns.map(col => (
+                      <th key={col.key} style={{ padding: '0.5rem 0.75rem', textAlign: 'left', fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)' }}>
+                        {col.title}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {parsedData.map((row, idx) => (
+                    <tr key={row.usn || idx} style={{ borderBottom: '1px solid var(--border-color)' }}>
+                      {tableColumns.map(col => (
+                        <td key={col.key} style={{ padding: '0.5rem 0.75rem', fontSize: '0.8125rem', color: 'var(--text-primary)' }}>
+                          {col.render ? col.render(row) : row[col.key]}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
         )}

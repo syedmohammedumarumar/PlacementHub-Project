@@ -102,7 +102,7 @@ const INITIAL_EXPERIENCES = [
   }
 ];
 
-const STORAGE_KEY = 'placementhub_admin_experiences';
+const STORAGE_KEY = 'placementhub_shared_experiences';
 
 export const getExperiences = async () => {
   try {
@@ -116,7 +116,7 @@ export const getExperiences = async () => {
         role: e.role,
         verdict: e.overallResult || 'Selected',
         difficulty: e.difficulty || 'Medium',
-        status: 'Approved',
+        status: e.status || 'Approved',
         submittedDate: e.createdAt ? e.createdAt.substring(0, 10) : new Date().toISOString().substring(0, 10),
         technicalQuestions: [],
         codingQuestions: [],

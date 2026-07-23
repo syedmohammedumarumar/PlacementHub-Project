@@ -1,79 +1,13 @@
 .profile-card {
-  display: flex;
-  align-items: center;
-  gap: 1.5rem;
-  padding: 1.5rem;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(8px);
-  position: relative;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  border-radius: 16px;
+  background: var(--bg-card, #131927);
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.12));
+  backdrop-filter: blur(12px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
   margin-bottom: 2rem;
+  transition: box-shadow 0.2s;
 }
 
-.avatar-wrapper {
-  flex-shrink: 0;
-}
-
-.avatar {
-  width: 80px;
-  height: 80px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid var(--primary-color, #3b82f6);
-}
-
-.info {
-  flex-grow: 1;
-}
-
-.name {
-  margin: 0;
-  font-size: 1.5rem;
-  color: var(--text-primary);
-}
-
-.email {
-  margin: 0.2rem 0;
-  color: var(--text-secondary);
-  font-size: 0.9rem;
-}
-
-.bio {
-  margin: 0.5rem 0;
-  color: var(--text-primary);
-  font-size: 0.95rem;
-}
-
-.links {
-  display: flex;
-  gap: 1rem;
-  margin-top: 0.5rem;
-}
-
-.icon-link {
-  color: var(--text-secondary);
-  transition: color 0.2s;
-}
-
-.icon-link:hover {
-  color: var(--primary-color, #3b82f6);
-}
-
-.edit-btn {
-  position: absolute;
-  top: 1rem;
-  right: 1rem;
-  background: none;
-  border: none;
-  color: var(--text-secondary);
-  cursor: pointer;
-  padding: 0.5rem;
-  border-radius: 50%;
-  transition: background-color 0.2s, color 0.2s;
-}
-
-.edit-btn:hover {
-  background-color: rgba(255, 255, 255, 0.1);
-  color: var(--primary-color, #3b82f6);
+.profile-card:hover {
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45), 0 0 25px rgba(99, 102, 241, 0.12);
 }
